@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>単語帳</title>
+<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、裏から表の出題、まとめて追加ができる。黄色い画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd43b,#1f1c10);--ink:light-dark(#1d1a10,#f7f1dc);--card:light-dark(#fff,#302b1b);--soft:light-dark(#6a6350,#bdb498);--line:light-dark(#e4dfcf,#4b442e);--main:light-dark(#1d1a10,#ffd43b);--on:light-dark(#fff,#1d1a10);--red:light-dark(#c92a1e,#ff8a7a);--blue:light-dark(#1657c4,#8db8ff);--edge:light-dark(#d9ab00,#0f0d06);--ring:light-dark(#7d7f86,#a9abb3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{max-width:960px;margin:auto;padding:24px 16px 96px}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,7vw,44px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}h2{font-size:20px;font-weight:900}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:12px;background:transparent;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--main);color:var(--on);border-color:var(--main)}
+.big{min-height:56px;font-size:18px;padding-inline:28px}
+.txt{border:0;padding-inline:8px;text-decoration:underline;text-underline-offset:4px}
+.del{color:var(--red)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,textarea,select{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{resize:vertical;display:block}
+label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-weight:500;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.push{margin-left:auto}
+.note{font-size:14px}
+.paper{background:var(--card);border-radius:14px;box-shadow:0 4px 0 var(--edge)}
+#note{padding:10px 14px;margin-bottom:16px;font-size:14px}
+/* リングで綴じたカード */
+.ringed{position:relative;padding-left:52px}
+.ringed::before{content:"";position:absolute;left:18px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 0 var(--edge)}
+.ringed::after{content:"";position:absolute;left:-14px;top:50%;box-sizing:border-box;width:42px;height:42px;margin-top:-21px;border:5px solid var(--ring);border-radius:50%;clip-path:polygon(0 0,100% 0,100% 54%,33% 54%,33% 100%,0 100%);pointer-events:none}
+.hero{margin:26px 0 36px 12px;padding-block:30px;padding-right:24px;display:grid;gap:18px;box-shadow:0 4px 0 var(--edge),6px 10px 0 -1px var(--card),6px 14px 0 -1px var(--edge)}
+.hero b{font-size:clamp(28px,8vw,52px);line-height:1.2;font-weight:900;overflow-wrap:anywhere}
+#folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin:16px 0 0;padding:0 0 0 12px;list-style:none}
+#folders button{width:100%;min-height:104px;text-align:left;border:0;padding:16px 16px 16px 52px;display:grid;gap:6px;align-content:center}
+#folders b{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+#fadd{margin-top:22px;display:flex;gap:10px}#fadd button{flex:none}
+.tools{margin:18px 0 24px}
+#cadd{padding:18px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
+#cadd .row,#cwhere{grid-column:1/-1}
+.lhead{margin:32px 0 12px}.lhead input{flex:1 1 200px;width:auto}
+#cards{list-style:none;margin:0;padding:0;overflow:hidden}
+#cards li+li{border-top:1px solid var(--line)}
+#cards button{width:100%;border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:4px 16px;font-weight:500}
+#cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
+#cards .st{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}.st.ng{color:var(--red)!important}.st.ok{color:var(--blue)!important}
+#cards button:focus-visible{outline-offset:-3px}
+#cards small{color:var(--soft);font-size:13px;grid-column:1/-1}
+.empty{padding:32px 20px;text-align:center}
+#more{display:block;margin:16px auto}
+/* 出題 */
+#quiz{min-height:100%;display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
+#quiz .bar{background:var(--edge)}#quiz .bar i{background:var(--ink)}
+#stage{flex:1;min-height:300px;max-height:520px;margin-left:12px;perspective:1600px;touch-action:pan-y;display:grid}
+#flip{position:relative;transform-style:preserve-3d;transition:transform .35s;cursor:pointer;border-radius:18px}
+#flip.on{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;padding:18px 24px 18px 56px}
+.face.b{transform:rotateX(180deg)}
+.face p{margin:auto 0;max-height:100%;overflow:auto;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(26px,7vw,46px);line-height:1.4;font-weight:900}
+.face p.long{font-size:20px;font-weight:700;line-height:1.7}
+.face small{color:var(--soft);font-size:14px;font-weight:700}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans button{min-height:64px;font-size:18px}.ans button:not(.go){background:var(--card)}
+#ng{color:var(--red);border-color:var(--red)}#ok{color:var(--blue);border-color:var(--blue)}
+#show{grid-column:1/-1}
+#score{font-size:clamp(56px,16vw,96px);font-weight:900;line-height:1.1}
+#missed{padding:0;margin:0;list-style:none}#missed li{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+#result .paper{padding:26px 22px;margin:18px 0;display:grid;gap:14px}
+dialog{border:0;border-radius:18px;padding:22px;width:min(500px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:16px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
+.seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
+.seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+#back,#quit,#undo{margin-left:-8px}
+@media(hover:none){.note.push,#cadd .note{display:none}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
+#toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
+@media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards button span:not(.st){grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){#flip{transition:none}}
+</style>
+</head>
+<body>
+<main id="loading"><h1>単語帳</h1><p id="loadmsg" style="margin-top:16px">読み込み中…</p></main>
+
+<main id="home" hidden>
+  <p id="note" class="paper" hidden></p>
+  <h1>単語帳</h1>
+  <section class="paper ringed hero">
+    <b id="heroword"></b>
+    <p id="herotext"></p>
+    <div class="row" id="herobtns"><button class="go big" id="playall">ランダムに出題</button><button class="txt" id="seeall">すべてのカード</button></div>
+  </section>
+  <h2>フォルダ</h2>
+  <ul id="folders"></ul>
+  <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
+</main>
+
+<main id="folder" hidden>
+  <button class="txt" id="back">← フォルダ一覧</button>
+  <h1 id="ftitle"></h1>
+  <p id="fstat"></p>
+  <div class="row tools"><button class="go big" id="play">ランダムに出題</button><button id="bulk">まとめて追加</button><button id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
+  <form id="cadd" class="paper">
+    <label id="cwhere">フォルダ<select id="cfolder"></select></label>
+    <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off" required></label>
+    <label>裏（説明）<textarea id="cback" rows="2" maxlength="5000"></textarea></label>
+    <div class="row"><button class="go">カードを追加</button><span class="note">説明欄では Ctrl / ⌘ + Enter でも追加できます</span></div>
+  </form>
+  <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語や説明で検索"></div>
+  <ul id="cards" class="paper"></ul>
+  <button id="more">もっと見る</button>
+</main>
+
+<main id="quiz" hidden>
+  <div class="row"><button class="txt" id="quit">やめる</button><span id="qname"></span><b class="push" id="qpos"></b></div>
+  <div class="bar"><i id="qbar"></i></div>
+  <div id="stage"></div>
+  <div class="ans"><button class="go" id="show">答えを見る</button><button id="ng">わからない</button><button id="ok">わかる</button></div>
+  <div class="row"><button class="txt" id="undo">1枚戻る</button><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span></div>
+</main>
+
+<main id="result" hidden>
+  <h1>おつかれさま！</h1>
+  <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rmsg"></p><ul id="missed"></ul></div>
+  <div class="row"><button class="go big" id="again">間違えたカードだけもう一度</button><button class="big" id="redo">同じカードでもう一度</button><button class="txt" id="done">終わる</button></div>
+</main>
+
+<dialog id="dplay" aria-labelledby="dpt"><form id="pform">
+  <h2 id="dpt">どうやって出題する？</h2>
+  <fieldset id="oscope"><legend>出すカード</legend></fieldset>
+  <fieldset id="odir"><legend>向き</legend></fieldset>
+  <fieldset id="omax"><legend>枚数</legend></fieldset>
+  <div class="row"><button class="go big" id="start"></button><button type="button" class="txt" data-close>やめる</button></div>
+</form></dialog>
+
+<dialog id="dcard" aria-labelledby="dct"><form id="eform">
+  <h2 id="dct">カードを編集</h2>
+  <label>表（単語）<input id="efront" maxlength="500" autocomplete="off" required></label>
+  <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
+  <label>フォルダ<select id="efolder"></select></label>
+  <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="edel">カードを削除</button></div>
+</form></dialog>
+
+<dialog id="dfolder" aria-labelledby="dft"><form id="fform">
+  <h2 id="dft">フォルダを編集</h2>
+  <label>名前<input id="frename" maxlength="60" autocomplete="off" required></label>
+  <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
+</form></dialog>
+
+<dialog id="dbulk" aria-labelledby="dbt"><form id="bform">
+  <h2 id="dbt">まとめて追加</h2>
+  <p class="note">1行に1枚、「単語,説明」の形で書いてください。Excelやスプレッドシートの2列をそのまま貼り付けてもOKです。</p>
+  <label>カード<textarea id="btext" rows="9" placeholder="apple,りんご&#10;book,本"></textarea></label>
+  <div class="row"><button class="go" id="bgo"></button><button type="button" class="txt" data-close>やめる</button></div>
+</form></dialog>
+
+<dialog id="dcopy" aria-labelledby="dxt"><form method="dialog">
+  <h2 id="dxt">書き出し</h2>
+  <p class="note">表計算ソフトに貼り付けたり、「まとめて追加」に貼り直したりできます。</p>
+  <textarea id="xtext" rows="9" readonly aria-label="書き出したカード"></textarea>
+  <div class="row"><button type="button" class="go" id="xcopy">コピー</button><button class="txt">閉じる</button></div>
+</form></dialog>
+
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+/* ---------- 保存 ----------
+   items: id → {type:'folder',name,at} または {type:'card',folder,front,back,at,ok,ng,last}
+   last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
+const KEY='tango-cho';
+let items=new Map(),server=new Map(),col=null,ready=false;
+const pending=new Map(),busy=new Map();   // id → {op:'set'|'patch'|'del',data}
+
+const applyOp=(m,id,w)=>{if(w.op==='del')m.delete(id);else if(w.op==='set')m.set(id,w.data);else if(m.has(id))m.set(id,{...m.get(id),...w.data})};
+const rebuild=()=>{items=new Map(server);for(const q of[busy,pending])for(const[id,w]of q)applyOp(items,id,w)};
+function write(id,op,data){
+  applyOp(items,id,{op,data});
+  if(!col){if(!ls.set(KEY,[...items]))toast('この端末に保存できませんでした');return}
+  const p=pending.get(id);
+  pending.set(id,op==='patch'&&p&&p.op!=='del'?{op:p.op,data:{...p.data,...data}}:{op,data});
+  pump();
+}
+function pump(){
+  for(const[id,w]of pending){
+    if(busy.size>=4)return;
+    if(busy.has(id))continue;
+    pending.delete(id);busy.set(id,w);
+    send(id,w).then(()=>applyOp(server,id,w),e=>{
+      toast(e?.code==='quota_exceeded'?'保存できる量がいっぱいです。カードを減らしてください':'保存できませんでした。もう一度試してください');
+    }).finally(()=>{busy.delete(id);rebuild();render();pump()});
+  }
+}
+async function send(id,w){
+  const ref=col.doc(id);
+  for(let n=0;;n++){
+    try{return await(w.op==='del'?ref.delete():w.op==='set'?ref.set(w.data):ref.update(w.data))}
+    catch(e){if(n>=5||!['unavailable','resource_exhausted'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,500*2**n+Math.random()*400))}
+  }
+}
+function useLocal(msg){
+  items=new Map(ls.get(KEY)||[]);
+  if(msg){$('note').textContent=msg;$('note').hidden=false}
+  ready=true;render();
+}
+async function boot(){
+  if(!window.claude?.use)return useLocal('');
+  const slow=setTimeout(()=>$('loadmsg').textContent='保存先になかなかつながりません。このまま少し待ってみてください…',10000);
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  const uid=db&&await user?.id();
+  if(!uid){clearTimeout(slow);return useLocal('オンラインの保存先を使えないため、カードはこの端末だけに保存されます。')}
+  col=db.collection('data/users/'+uid);
+  col.onSnapshot(s=>{
+    if(s.empty&&s.metadata.fromCache&&!ready)return;
+    clearTimeout(slow);
+    server=new Map(s.docs.map(d=>[d.id,d.data()]));
+    rebuild();ready=true;render();
+  },()=>{
+    clearTimeout(slow);
+    const m='保存先との接続が切れました。ページを開き直してください。';
+    $('loadmsg').textContent=m;$('note').textContent=m;$('note').hidden=false;toast(m);
+  });
+}
+
+/* ---------- 取り出し ---------- */
+const byAt=(a,b)=>a.at-b.at||(a.id<b.id?-1:1);
+const list=t=>[...items].filter(([,v])=>v.type===t).map(([id,v])=>({...v,id})).sort(byAt);
+const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
+const fname=f=>f==='all'?'すべてのカード':items.get(f)?.name||'';
+const addCard=(folder,front,back,i=0)=>write(newId(),'set',{type:'card',folder,front,back,at:Date.now()+i/1000,ok:0,ng:0,last:null});
+
+/* ---------- 画面 ---------- */
+let quiz=null,hero=null,shown=100,editing=null,lastView='';
+const route=()=>{
+  const h=location.hash.slice(1);
+  if(h==='quiz'&&quiz)return{v:quiz.i<quiz.ids.length?'quiz':'result'};
+  if(h.startsWith('f-')){const f=h.slice(2);if(f==='all'||items.get(f)?.type==='folder')return{v:'folder',f}}
+  return{v:'home'};
+};
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+function render(){
+  if(!ready)return;
+  const r=route();
+  for(const v of['loading','home','folder','quiz','result'])$(v).hidden=v!==r.v;
+  const k=r.v+(r.f||'');
+  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')$('search').value=''}
+  ({home:drawHome,folder:()=>drawFolder(r.f),quiz:drawQuiz,result:drawResult})[r.v]();
+}
+function drawHome(){
+  const cs=list('card'),fs=list('folder');
+  if(!items.has(hero))hero=cs.length?cs[Math.floor(Math.random()*cs.length)].id:null;
+  $('heroword').textContent=hero?items.get(hero).front:fs.length?'カードを入れよう':'最初のフォルダを作ろう';
+  $('herotext').textContent=cs.length?`${cs.length}枚のうち${cs.filter(c=>c.last===1).length}枚おぼえた`:fs.length?'下のフォルダを開くと、カードを追加できます。':'「英単語」「歴史」など、下の欄に名前を入れてください。';
+  $('herobtns').hidden=!cs.length;
+  $('folders').innerHTML=fs.map(f=>{
+    const c=cs.filter(c=>c.folder===f.id),ok=c.filter(c=>c.last===1).length;
+    return`<li><button class="paper ringed" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note">${c.length?`${c.length}枚・おぼえた ${ok}枚`:'まだカードがありません'}</span>${c.length?`<span class="bar"><i style="width:${ok/c.length*100}%"></i></span>`:''}</button></li>`}).join('');
+}
+function options(sel,cur){
+  const h=list('folder').map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+  if(sel._h!==h){const v=sel.value;sel.innerHTML=sel._h=h;if(items.has(v))sel.value=v}
+  if(cur)sel.value=cur;
+}
+function drawFolder(f){
+  const all=cardsIn(f),q=$('search').value.trim().toLowerCase();
+  const cs=all.filter(c=>!q||(c.front+'\n'+c.back).toLowerCase().includes(q)).reverse();
+  $('ftitle').textContent=fname(f);
+  $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>c.last===1).length}枚・苦手 ${all.filter(c=>c.last===0).length}枚`:'';
+  $('play').disabled=$('copy').disabled=!all.length;
+  $('bulk').hidden=$('fedit').hidden=f==='all';
+  $('cwhere').hidden=f!=='all';$('cadd').hidden=!list('folder').length;
+  options($('cfolder'));
+  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}</span><span class="st ${c.last===1?'ok':c.last===0?'ng':''}">${c.last===1?'おぼえた':c.last===0?'苦手':'まだ'}</span>${f==='all'?`<small>${esc(fname(c.folder))}</small>`:''}</button></li>`).join('')
+    ||`<li class="empty">${q?'見つかりませんでした':'まだカードがありません。上の欄から1枚目を追加してください。'}</li>`;
+  $('more').hidden=cs.length<=shown;
+}
+
+/* ---------- 出題 ---------- */
+const OPT={scope:[['all','すべて'],['ng','苦手だけ'],['new','まだ出してない']],dir:[['fb','表 → 裏'],['bf','裏 → 表'],['mix','まぜる']],max:[['10','10枚'],['20','20枚'],['50','50枚'],['0','全部']]};
+const saved=ls.get(KEY+'-opt')||{};
+for(const k in OPT)$('o'+k).insertAdjacentHTML('beforeend',OPT[k].map(([v,t],i)=>`<label class="seg"><input type="radio" id="o-${k}-${v}" name="${k}" value="${v}" ${(saved[k]?saved[k]===v:!i&&k!=='max'||k==='max'&&v==='20')?'checked':''}><span>${t}</span></label>`).join(''));
+const opts=()=>Object.fromEntries(new FormData($('pform')));
+let playF='all';
+const pool=o=>cardsIn(playF).filter(c=>o.scope==='all'||c.last===(o.scope==='ng'?0:null));
+function drawPlay(){
+  const o=opts(),n=pool(o).length,m=+o.max?Math.min(n,+o.max):n;
+  $('start').disabled=!n;$('start').textContent=n?`${m}枚で始める`:'当てはまるカードがありません';
+}
+function openPlay(f){playF=f;drawPlay();$('dplay').showModal()}
+function begin(ids,dir,f){
+  quiz={ids,dir,f,i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
+  go('quiz');
+}
+function drawQuiz(){
+  while(quiz.i<quiz.ids.length&&!items.has(quiz.ids[quiz.i])){quiz.ids.splice(quiz.i,1);quiz.rev.splice(quiz.i,1)}
+  if(quiz.i>=quiz.ids.length)return render();
+  const c=items.get(quiz.ids[quiz.i]),rev=quiz.rev[quiz.i],a=rev?c.back||'（説明なし）':c.front,b=rev?c.front:c.back||'（説明なし）';
+  $('qname').textContent=fname(quiz.f);
+  $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
+  $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
+  $('undo').disabled=!quiz.log.length;
+  const k=JSON.stringify([quiz.i,a,b]);
+  if($('stage')._k!==k){
+    $('stage')._k=k;
+    const face=(cls,t,l)=>`<div class="face paper ringed ${cls}"><small>${l}</small><p class="${t.length>40||t.split('\n').length>4?'long':''}">${esc(t)}</p></div>`;
+    $('stage').innerHTML=`<div id="flip" class="${quiz.flip?'on':''}">${face('a',a,rev?'裏（説明）':'表（単語）')}${face('b',b,rev?'表（単語）':'裏（説明）')}</div>`;
+  }
+  $('flip').classList.toggle('on',quiz.flip);
+  $('flip').children[0].ariaHidden=quiz.flip;$('flip').children[1].ariaHidden=!quiz.flip;
+  $('show').hidden=quiz.flip;$('ng').hidden=$('ok').hidden=!quiz.flip;
+}
+const flip=()=>{quiz.flip=!quiz.flip;drawQuiz()};
+function answer(ok){
+  if(!quiz.flip)return;
+  const id=quiz.ids[quiz.i],{ok:o=0,ng=0,last=null}=items.get(id);
+  quiz.log.push({id,hit:ok,prev:{ok:o,ng,last}});
+  quiz.i++;quiz.flip=false;
+  write(id,'patch',ok?{ok:o+1,last:1}:{ng:ng+1,last:0});
+  render();
+}
+function undo(){
+  const l=quiz.log.pop();if(!l)return;
+  if(items.has(l.id))write(l.id,'patch',l.prev);
+  quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;render();
+}
+const missedIds=()=>quiz.log.filter(l=>!l.hit&&items.has(l.id)).map(l=>l.id);
+function drawResult(){
+  const n=quiz.log.length,hit=quiz.log.filter(l=>l.hit).length,m=missedIds();
+  $('score').textContent=hit;$('scoreof').textContent=`/ ${n}枚 わかった`;
+  $('rmsg').textContent=hit===n?'全部わかりました！':'わからなかったカード';
+  $('missed').innerHTML=m.map(id=>items.get(id)).map(c=>`<li><b>${esc(c.front)}</b>\n${esc(c.back)}</li>`).join('');
+  $('again').hidden=!m.length;
+}
+
+/* ---------- 操作 ---------- */
+let tt;
+function toast(msg,label,fn){
+  clearTimeout(tt);const[s,b]=$('toast').children;
+  s.textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('toast').hidden=true;fn()};
+  $('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,label?8000:3500);
+}
+function removeAll(ids,msg){
+  const old=ids.map(id=>[id,items.get(id)]).filter(x=>x[1]);
+  for(const[id]of old)write(id,'del');
+  toast(msg,'元に戻す',()=>{for(const[id,v]of old)write(id,'set',v);render()});
+}
+const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
+const submit=(id,fn)=>on(id,'submit',e=>{e.preventDefault();fn()});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()});
+
+on('playall','click',()=>openPlay('all'));
+on('seeall','click',()=>go('f-all'));
+on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
+submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
+on('back','click',()=>go(''));
+on('play','click',()=>openPlay(route().f));
+submit('cadd',()=>{
+  const front=$('cfront').value.trim(),f=route().f;if(!front)return;
+  addCard(f==='all'?$('cfolder').value:f,front,$('cback').value.trim());
+  $('cfront').value=$('cback').value='';$('search').value='';$('cfront').focus();render();toast('追加しました');
+});
+for(const[t,f]of[['cback','cadd'],['eback','eform']])on(t,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$(f).requestSubmit()}});
+on('search','input',()=>{shown=100;render()});
+on('more','click',()=>{shown+=100;render()});
+on('cards','click',e=>{
+  const b=e.target.closest('[data-c]');if(!b)return;
+  editing=b.dataset.c;const c=items.get(editing);
+  $('efront').value=c.front;$('eback').value=c.back;options($('efolder'),c.folder);$('dcard').showModal();
+});
+submit('eform',()=>{const front=$('efront').value.trim();if(!front)return;if(items.has(editing))write(editing,'patch',{front,back:$('eback').value.trim(),folder:$('efolder').value});$('dcard').close();render()});
+on('edel','click',()=>{$('dcard').close();removeAll([editing],'カードを削除しました');render()});
+on('fedit','click',()=>{$('frename').value=fname(route().f);$('dfolder').showModal()});
+submit('fform',()=>{const name=$('frename').value.trim();if(!name)return;write(route().f,'patch',{name});$('dfolder').close();render()});
+on('fdel','click',()=>{const f=route().f,n=cardsIn(f);$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
+
+const parse=t=>t.split(/\r?\n/).map(l=>{
+  const m=l.match(/^([^\t]*)\t(.*)$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
+  return m.slice(1).map(s=>s.trim().replace(/\\n/g,'\n'));
+}).filter(x=>x[0]);
+const drawBulk=()=>{const n=parse($('btext').value).length;$('bgo').disabled=!n;$('bgo').textContent=n?`${n}枚を追加`:'追加'};
+on('bulk','click',()=>{drawBulk();$('dbulk').showModal()});
+on('btext','input',drawBulk);
+submit('bform',()=>{const p=parse($('btext').value),f=route().f;p.forEach(([a,b],i)=>addCard(f,a,b,i));$('btext').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
+on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)).join('\n');$('dcopy').showModal()});
+on('xcopy','click',async()=>{try{await navigator.clipboard.writeText($('xtext').value);$('xcopy').textContent='コピーしました'}catch{$('xtext').select();$('xcopy').textContent='選択しました。コピーしてください'}setTimeout(()=>$('xcopy').textContent='コピー',2500)});
+
+on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
+submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();begin(ids,o.dir,playF)});
+const leave=()=>go(quiz.f==='all'?'':'f-'+quiz.f);
+on('quit','click',leave);on('done','click',leave);
+on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);
+on('again','click',()=>begin(shuffle(missedIds()),quiz.dir,quiz.f));
+on('redo','click',()=>begin(shuffle(quiz.ids.filter(id=>items.has(id))),quiz.dir,quiz.f));
+let sx=null,swiped=false;
+on('stage','pointerdown',e=>{sx=e.clientX;swiped=false});
+on('stage','pointerup',e=>{const d=sx===null?0:e.clientX-sx;sx=null;if(Math.abs(d)>70&&quiz.flip&&e.pointerType!=='mouse'){swiped=true;answer(d>0)}});
+on('stage','pointercancel',()=>sx=null);
+on('stage','click',()=>{if(swiped){swiped=false;return}if(!String(getSelection()))flip()});
+addEventListener('keydown',e=>{
+  if($('quiz').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key===' '&&!e.target.closest('button')||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();flip()}
+  else if(e.key==='ArrowLeft')answer(false);else if(e.key==='ArrowRight')answer(true);
+});
+
+/* ページ更新で開き直されても、途中の出題と入力を残す */
+const DRAFT=['fname','cfront','cback','cfolder','btext'];
+const start=d=>{quiz=d?.quiz||null;boot();for(const k of DRAFT)if(d?.f?.[k])$(k).value=d.f[k]};
+window.claude?.hot?.snapshot?.(()=>({quiz,f:Object.fromEntries(DRAFT.map(k=>[k,$(k).value]))}));
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
