@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>単語帳</title>
-<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加、ファイルへのバックアップと復元ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
+<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダやタグで分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加、ファイルへのバックアップと復元ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -79,6 +79,12 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 #back,#quit,#undo{margin-left:-8px}
 @media(hover:none){.note.push,#cadd .note{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
+.chips button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+#ctagbox,#etagbox,#btagbox{margin-top:-4px}#ctagbox{grid-column:1/-1}.chips:empty{display:none}
+#tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin-bottom:12px}
+#otag{max-height:160px;overflow-y:auto}
 #cal{margin-top:40px;scroll-margin-top:16px}
 #cal .paper{margin-top:14px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}
 #stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
@@ -114,6 +120,10 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <h2>フォルダ</h2>
   <ul id="folders"></ul>
   <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
+  <section id="tags">
+    <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
+    <div class="chips" id="taglist"></div>
+  </section>
   <section id="cal">
     <h2>学習カレンダー</h2>
     <div class="paper">
@@ -143,9 +153,12 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
     <label id="cwhere">フォルダ<select id="cfolder"></select></label>
     <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off" required></label>
     <label>裏（説明）<textarea id="cback" rows="2" maxlength="5000"></textarea></label>
+    <label>タグ（なくてもOK・スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off" placeholder="動詞 重要"></label>
+    <div class="chips" id="ctagbox"></div>
     <div class="row"><button class="go">カードを追加</button><span class="note">説明欄では Ctrl / ⌘ + Enter でも追加できます</span></div>
   </form>
-  <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語や説明で検索"></div>
+  <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグで検索"></div>
+  <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
   <ul id="cards" class="paper"></ul>
   <button id="more">もっと見る</button>
 </main>
@@ -166,6 +179,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 
 <dialog id="dplay" aria-labelledby="dpt"><form id="pform">
   <h2 id="dpt">どうやって出題する？</h2>
+  <fieldset id="otag"><legend>タグ（選んだどれかが付いたカード。選ばなければ全部）</legend><div class="chips" id="otags"></div></fieldset>
   <fieldset id="oscope"><legend>出すカード</legend></fieldset>
   <fieldset id="odir"><legend>向き</legend></fieldset>
   <fieldset id="omax"><legend>枚数</legend></fieldset>
@@ -176,6 +190,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <h2 id="dct">カードを編集</h2>
   <label>表（単語）<input id="efront" maxlength="500" autocomplete="off" required></label>
   <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
+  <label>タグ（スペースで区切る）<input id="etags" maxlength="300" autocomplete="off"></label>
+  <div class="chips" id="etagbox"></div>
   <label>フォルダ<select id="efolder"></select></label>
   <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="edel">カードを削除</button></div>
 </form></dialog>
@@ -186,10 +202,20 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
 </form></dialog>
 
+<dialog id="dtag" aria-labelledby="dgt"><form id="tform">
+  <h2 id="dgt">タグを編集</h2>
+  <label>タグ<select id="tsel"></select></label>
+  <label>新しい名前<input id="tname" maxlength="30" autocomplete="off" required></label>
+  <p class="note">同じ名前のタグがあれば、1つにまとまります。</p>
+  <div class="row"><button class="go">名前を変える</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="tdel">タグを削除</button></div>
+</form></dialog>
+
 <dialog id="dbulk" aria-labelledby="dbt"><form id="bform">
   <h2 id="dbt">まとめて追加</h2>
   <p class="note">1行に1枚、「単語,説明」の形で書いてください。Excelやスプレッドシートの2列をそのまま貼り付けてもOKです。</p>
   <label>カード<textarea id="btext" rows="9" placeholder="apple,りんご&#10;book,本"></textarea></label>
+  <label>全部に付けるタグ（なくてもOK）<input id="btags" maxlength="300" autocomplete="off"></label>
+  <div class="chips" id="btagbox"></div>
   <div class="row"><button class="go" id="bgo"></button><button type="button" class="txt" data-close>やめる</button></div>
 </form></dialog>
 
@@ -234,7 +260,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 
 /* ---------- 保存 ----------
-   items: id → {type:'folder',name,at} または {type:'card',folder,front,back,at,ok,ng,last}
+   items: id → {type:'folder',name,at} または {type:'card',folder,front,back,tags,at,ok,ng,last}
    と {type:'day',n,hit}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
    last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
 const KEY='tango-cho';
@@ -298,10 +324,14 @@ async function boot(){
 
 /* ---------- 取り出し ---------- */
 const byAt=(a,b)=>a.at-b.at||(a.id<b.id?-1:1);
+const toTags=t=>[...new Set(String(t).normalize('NFKC').split(/[\s,、#]+/).map(x=>x.slice(0,30)).filter(Boolean))].slice(0,20);
+const tagsOf=c=>Array.isArray(c.tags)?c.tags:[];
+const hash=c=>tagsOf(c).map(t=>'#'+t).join(' ');
+const tally=cs=>{const m=new Map();for(const c of cs)for(const t of tagsOf(c))m.set(t,(m.get(t)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'))};
 const list=t=>[...items].filter(([,v])=>v.type===t).map(([id,v])=>({...v,id})).sort(byAt);
 const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
 const fname=f=>f==='all'?'すべてのカード':items.get(f)?.name||'';
-const addCard=(folder,front,back,i=0)=>write(newId(),'set',{type:'card',folder,front,back,at:Date.now()+i/1000,ok:0,ng:0,last:null});
+const addCard=(folder,front,back,tags,i=0)=>write(newId(),'set',{type:'card',folder,front,back,tags,at:Date.now()+i/1000,ok:0,ng:0,last:null});
 
 /* ---------- 学習の記録 ---------- */
 const dayId=d=>`d-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -339,7 +369,7 @@ function drawCal(){
 }
 
 /* ---------- 画面 ---------- */
-let quiz=null,hero=null,shown=100,editing=null,lastView='';
+let tagF=null,quiz=null,hero=null,shown=100,editing=null,lastView='';
 const route=()=>{
   const h=location.hash.slice(1);
   if(h==='quiz'&&quiz)return{v:quiz.i<quiz.ids.length?'quiz':'result'};
@@ -352,7 +382,7 @@ function render(){
   const r=route();
   for(const v of['loading','home','folder','quiz','result'])$(v).hidden=v!==r.v;
   const k=r.v+(r.f||'');
-  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')$('search').value=''}
+  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')$('search').value='';tagF=null}
   ({home:drawHome,folder:()=>drawFolder(r.f),quiz:drawQuiz,result:drawResult})[r.v]();
 }
 function drawHome(){
@@ -362,6 +392,7 @@ function drawHome(){
   $('herotext').textContent=cs.length?`${cs.length}枚のうち${cs.filter(c=>c.last===1).length}枚おぼえた`:fs.length?'下のフォルダを開くと、カードを追加できます。':'「英単語」「歴史」など、下の欄に名前を入れてください。';
   $('herobtns').hidden=!cs.length;
   drawCal();
+  const tg=tally(cs);$('tags').hidden=!tg.length;chips('taglist',tg);
   const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
   $('folders').innerHTML=fs.map(f=>{
     const c=cs.filter(c=>c.folder===f.id),ok=c.filter(c=>c.last===1).length;
@@ -372,17 +403,30 @@ function options(sel,cur){
   if(sel._h!==h){const v=sel.value;sel.innerHTML=sel._h=h;if(items.has(v))sel.value=v}
   if(cur)sel.value=cur;
 }
+/* 選べるタグのボタン。中身が同じなら作り直さず、選択状態だけ変える */
+function chips(box,tags,isOn){
+  const el=$(box),h=tags.map(([t,n])=>`<button type="button" data-t="${esc(t)}">#${esc(t)}${n?` <small>${n}</small>`:''}</button>`).join('');
+  if(el._h!==h)el.innerHTML=el._h=h;
+  if(isOn)for(const b of el.children)b.ariaPressed=isOn(b.dataset.t);
+}
+const PICK=[['ctags','ctagbox'],['etags','etagbox'],['btags','btagbox']];
+function drawPick(){
+  const all=tally(list('card')).slice(0,20).map(([t])=>[t]);
+  for(const[i,b]of PICK){const cur=toTags($(i).value);chips(b,all,t=>cur.includes(t))}
+}
 function drawFolder(f){
   const all=cardsIn(f),q=$('search').value.trim().toLowerCase();
-  const cs=all.filter(c=>!q||(c.front+'\n'+c.back).toLowerCase().includes(q)).reverse();
+  const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
+  chips('tagf',tg,t=>t===tagF);drawPick();
+  const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)).toLowerCase().includes(q))).reverse();
   $('ftitle').textContent=fname(f);
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>c.last===1).length}枚・苦手 ${all.filter(c=>c.last===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
   $('bulk').hidden=$('fedit').hidden=f==='all';
   $('cwhere').hidden=f!=='all';$('cadd').hidden=!list('folder').length;
   options($('cfolder'));
-  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}</span><span class="st ${c.last===1?'ok':c.last===0?'ng':''}">${c.last===1?'おぼえた':c.last===0?'苦手':'まだ'}</span>${f==='all'?`<small>${esc(fname(c.folder))}</small>`:''}</button></li>`).join('')
-    ||`<li class="empty">${q?'見つかりませんでした':'まだカードがありません。上の欄から1枚目を追加してください。'}</li>`;
+  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}</span><span class="st ${c.last===1?'ok':c.last===0?'ng':''}">${c.last===1?'おぼえた':c.last===0?'苦手':'まだ'}</span>${tagsOf(c).length||f==='all'?`<small>${esc([f==='all'?fname(c.folder):'',hash(c)].filter(Boolean).join('　'))}</small>`:''}</button></li>`).join('')
+    ||`<li class="empty">${q||tagF?'見つかりませんでした':'まだカードがありません。上の欄から1枚目を追加してください。'}</li>`;
   $('more').hidden=cs.length<=shown;
 }
 
@@ -391,22 +435,25 @@ const OPT={scope:[['all','すべて'],['ng','苦手だけ'],['new','まだ出し
 const saved=ls.get(KEY+'-opt')||{};
 for(const k in OPT)$('o'+k).insertAdjacentHTML('beforeend',OPT[k].map(([v,t],i)=>`<label class="seg"><input type="radio" id="o-${k}-${v}" name="${k}" value="${v}" ${(saved[k]?saved[k]===v:!i&&k!=='max'||k==='max'&&v==='20')?'checked':''}><span>${t}</span></label>`).join(''));
 const opts=()=>Object.fromEntries(new FormData($('pform')));
-let playF='all';
-const pool=o=>cardsIn(playF).filter(c=>o.scope==='all'||c.last===(o.scope==='ng'?0:null));
+let playF='all',playT=new Set();
+const pool=o=>cardsIn(playF).filter(c=>!playT.size||tagsOf(c).some(t=>playT.has(t))).filter(c=>o.scope==='all'||c.last===(o.scope==='ng'?0:null));
 function drawPlay(){
   const o=opts(),n=pool(o).length,m=+o.max?Math.min(n,+o.max):n;
   $('start').disabled=!n;$('start').textContent=n?`${m}枚で始める`:'当てはまるカードがありません';
 }
-function openPlay(f){playF=f;drawPlay();$('dplay').showModal()}
-function begin(ids,dir,f){
-  quiz={ids,dir,f,i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
+function openPlay(f,tag){
+  playF=f;playT=new Set(tag?[tag]:[]);
+  const tg=tally(cardsIn(f));$('otag').hidden=!tg.length;chips('otags',tg,t=>playT.has(t));
+  drawPlay();$('dplay').showModal()}
+function begin(ids,dir,f,tags=[]){
+  quiz={ids,dir,f,tags,i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
   go('quiz');
 }
 function drawQuiz(){
   while(quiz.i<quiz.ids.length&&!items.has(quiz.ids[quiz.i])){quiz.ids.splice(quiz.i,1);quiz.rev.splice(quiz.i,1)}
   if(quiz.i>=quiz.ids.length)return render();
   const c=items.get(quiz.ids[quiz.i]),rev=quiz.rev[quiz.i],a=rev?c.back||'（説明なし）':c.front,b=rev?c.front:c.back||'（説明なし）';
-  $('qname').textContent=fname(quiz.f);
+  $('qname').textContent=quiz.tags?.length?(quiz.f==='all'?'':fname(quiz.f)+'　')+quiz.tags.map(t=>'#'+t).join(' '):fname(quiz.f);
   $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
   $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
   $('undo').disabled=!quiz.log.length;
@@ -473,11 +520,29 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
 on('back','click',()=>go(''));
-on('play','click',()=>openPlay(route().f));
+on('play','click',()=>openPlay(route().f,tagF));
+const onTag=(box,fn)=>on(box,'click',e=>{const b=e.target.closest('[data-t]');if(b)fn(b.dataset.t)});
+onTag('taglist',t=>openPlay('all',t));
+onTag('otags',t=>{playT.has(t)?playT.delete(t):playT.add(t);for(const b of $('otags').children)b.ariaPressed=playT.has(b.dataset.t);drawPlay()});
+onTag('tagf',t=>{tagF=tagF===t?null:t;shown=100;render()});
+for(const[i,box]of PICK){
+  on(i,'input',drawPick);
+  onTag(box,t=>{const c=toTags($(i).value);$(i).value=(c.includes(t)?c.filter(x=>x!==t):[...c,t]).join(' ');drawPick()});
+}
+on('topen','click',()=>{$('tsel').innerHTML=tally(list('card')).map(([t,n])=>`<option value="${esc(t)}">#${esc(t)}（${n}枚）</option>`).join('');$('tname').value=$('tsel').value;$('dtag').showModal()});
+on('tsel','change',()=>$('tname').value=$('tsel').value);
+function changeTag(to,msg){
+  const t=$('tsel').value,old=list('card').filter(c=>tagsOf(c).includes(t)).map(c=>[c.id,tagsOf(c)]);
+  $('dtag').close();
+  batch(()=>{for(const[id,ts]of old)write(id,'patch',{tags:[...new Set(ts.flatMap(x=>x===t?to:[x]))]})});
+  render();toast(msg,'元に戻す',()=>{batch(()=>{for(const[id,tags]of old)if(items.has(id))write(id,'patch',{tags})});render()});
+}
+submit('tform',()=>{const to=toTags($('tname').value);if(to.length!==1)return toast('タグの名前は、スペースなしで1つだけ入れてください');if(to[0]===$('tsel').value)return $('dtag').close();changeTag(to,'タグの名前を変えました')});
+on('tdel','click',()=>changeTag([],'タグを削除しました。カードは残っています'));
 submit('cadd',()=>{
   const front=$('cfront').value.trim(),f=route().f;if(!front)return;
-  addCard(f==='all'?$('cfolder').value:f,front,$('cback').value.trim());
-  $('cfront').value=$('cback').value='';$('search').value='';$('cfront').focus();render();toast('追加しました');
+  addCard(f==='all'?$('cfolder').value:f,front,$('cback').value.trim(),toTags($('ctags').value));
+  $('cfront').value=$('cback').value='';$('search').value='';tagF=null;$('cfront').focus();render();toast('追加しました');
 });
 for(const[t,f]of[['cback','cadd'],['eback','eform']])on(t,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$(f).requestSubmit()}});
 on('search','input',()=>{shown=100;render()});
@@ -485,23 +550,23 @@ on('more','click',()=>{shown+=100;render()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
   editing=b.dataset.c;const c=items.get(editing);
-  $('efront').value=c.front;$('eback').value=c.back;options($('efolder'),c.folder);$('dcard').showModal();
+  $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');drawPick();options($('efolder'),c.folder);$('dcard').showModal();
 });
-submit('eform',()=>{const front=$('efront').value.trim();if(!front)return;if(items.has(editing))write(editing,'patch',{front,back:$('eback').value.trim(),folder:$('efolder').value});$('dcard').close();render()});
+submit('eform',()=>{const front=$('efront').value.trim();if(!front)return;if(items.has(editing))write(editing,'patch',{front,back:$('eback').value.trim(),tags:toTags($('etags').value),folder:$('efolder').value});$('dcard').close();render()});
 on('edel','click',()=>{$('dcard').close();removeAll([editing],'カードを削除しました');render()});
 on('fedit','click',()=>{$('frename').value=fname(route().f);$('dfolder').showModal()});
 submit('fform',()=>{const name=$('frename').value.trim();if(!name)return;write(route().f,'patch',{name});$('dfolder').close();render()});
 on('fdel','click',()=>{const f=route().f,n=cardsIn(f);$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
-  const m=l.match(/^([^\t]*)\t(.*)$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
-  return m.slice(1).map(s=>s.trim().replace(/\\n/g,'\n'));
+  const m=l.match(/^([^\t]*)\t(.*?)(?:\t(#.*))?$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
+  return m.slice(1).map(s=>(s||'').trim().replace(/\\n/g,'\n'));
 }).filter(x=>x[0]);
 const drawBulk=()=>{const n=parse($('btext').value).length;$('bgo').disabled=!n;$('bgo').textContent=n?`${n}枚を追加`:'追加'};
-on('bulk','click',()=>{drawBulk();$('dbulk').showModal()});
+on('bulk','click',()=>{drawBulk();drawPick();$('dbulk').showModal()});
 on('btext','input',drawBulk);
-submit('bform',()=>{const p=parse($('btext').value),f=route().f;batch(()=>p.forEach(([a,b],i)=>addCard(f,a,b,i)));$('btext').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
-on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)).join('\n');$('dcopy').showModal()});
+submit('bform',()=>{const p=parse($('btext').value),f=route().f,common=$('btags').value;batch(()=>p.forEach(([a,b,t],i)=>addCard(f,a,b,toTags(common+' '+(t||'')),i)));$('btext').value=$('btags').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
+on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)+(tagsOf(c).length?'\t'+hash(c):'')).join('\n');$('dcopy').showModal()});
 on('xcopy','click',async()=>{try{await navigator.clipboard.writeText($('xtext').value);$('xcopy').textContent='コピーしました'}catch{$('xtext').select();$('xcopy').textContent='選択しました。コピーしてください'}setTimeout(()=>$('xcopy').textContent='コピー',2500)});
 
 /* ---------- バックアップと復元 ---------- */
@@ -513,7 +578,7 @@ function clean(id,v){
   if(!okId(id)||!v||typeof v!=='object')return null;
   if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit)}:null;
   if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at)};
-  if(v.type==='card'&&str(v.front,500))return{type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
+  if(v.type==='card'&&str(v.front,500))return{type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
   return null;
 }
 const same=(id,a,b)=>JSON.stringify(clean(id,a))===JSON.stringify(clean(id,b));
@@ -566,12 +631,12 @@ on('rtext','input',()=>{readNo++;$('rfile').value='';check($('rtext').value)});
 submit('rform',()=>{if(!loaded)return;const b=loaded,m=new FormData($('rform')).get('mode');$('drest').close();restore(b,m)});
 
 on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
-submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();begin(ids,o.dir,playF)});
+submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();begin(ids,o.dir,playF,[...playT])});
 const leave=()=>go(quiz.f==='all'?'':'f-'+quiz.f);
 on('quit','click',leave);on('done','click',leave);
 on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);
-on('again','click',()=>begin(shuffle(missedIds()),quiz.dir,quiz.f));
-on('redo','click',()=>begin(shuffle(quiz.ids.filter(id=>items.has(id))),quiz.dir,quiz.f));
+on('again','click',()=>begin(shuffle(missedIds()),quiz.dir,quiz.f,quiz.tags));
+on('redo','click',()=>begin(shuffle(quiz.ids.filter(id=>items.has(id))),quiz.dir,quiz.f,quiz.tags));
 let sx=null,swiped=false;
 on('stage','pointerdown',e=>{sx=e.clientX;swiped=false});
 on('stage','pointerup',e=>{const d=sx===null?0:e.clientX-sx;sx=null;if(Math.abs(d)>70&&quiz.flip&&e.pointerType!=='mouse'){swiped=true;answer(d>0)}});
@@ -584,7 +649,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ページ更新で開き直されても、途中の出題と入力を残す */
-const DRAFT=['fname','cfront','cback','cfolder','btext'];
+const DRAFT=['fname','cfront','cback','cfolder','btext','ctags','btags'];
 const start=d=>{quiz=d?.quiz||null;boot();for(const k of DRAFT)if(d?.f?.[k])$(k).value=d.f[k]};
 window.claude?.hot?.snapshot?.(()=>({quiz,f:Object.fromEntries(DRAFT.map(k=>[k,$(k).value]))}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
