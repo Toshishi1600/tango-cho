@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>単語帳</title>
-<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、裏から表の出題、まとめて追加ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
+<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -79,6 +79,16 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 #back,#quit,#undo{margin-left:-8px}
 @media(hover:none){.note.push,#cadd .note{display:none}}
+#cal{margin-top:40px;scroll-margin-top:16px}
+#cal .paper{margin-top:14px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}
+#stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
+#dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid>span{font-size:13px;font-weight:700;color:var(--soft)}
+.grid button{min-height:46px;padding:2px 0;border:2px solid transparent;border-radius:10px;line-height:1.2;font-size:15px;font-weight:500}
+.grid button small{display:block;font-size:13px;font-weight:700}
+.grid .l1{background:#efd9c0}.grid .l2{background:#d5b08c}.grid .l3{background:var(--main);color:var(--on)}
+.grid .today{border-color:var(--ink)}.grid [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:-1px}.grid button:disabled{opacity:.4}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
 @media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards button span:not(.st){grid-column:1/-1;grid-row:2}}
@@ -94,11 +104,21 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
   <section class="paper ringed hero">
     <b id="heroword"></b>
     <p id="herotext"></p>
-    <div class="row" id="herobtns"><button class="go big" id="playall">ランダムに出題</button><button class="txt" id="seeall">すべてのカード</button></div>
+    <div class="row" id="herobtns"><button class="go big" id="playall">ランダムに出題</button><button class="txt" id="seeall">すべてのカード</button><button class="txt" id="seecal">学習カレンダー</button></div>
   </section>
   <h2>フォルダ</h2>
   <ul id="folders"></ul>
   <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
+  <section id="cal">
+    <h2>学習カレンダー</h2>
+    <div class="paper">
+      <div>
+        <div class="row mon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
+        <div class="grid" id="days"></div>
+      </div>
+      <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
+    </div>
+  </section>
 </main>
 
 <main id="folder" hidden>
@@ -127,7 +147,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 
 <main id="result" hidden>
   <h1>おつかれさま！</h1>
-  <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rmsg"></p><ul id="missed"></ul></div>
+  <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rstreak"></p><p id="rmsg"></p><ul id="missed"></ul></div>
   <div class="row"><button class="go big" id="again">間違えたカードだけもう一度</button><button class="big" id="redo">同じカードでもう一度</button><button class="txt" id="done">終わる</button></div>
 </main>
 
@@ -179,6 +199,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 
 /* ---------- 保存 ----------
    items: id → {type:'folder',name,at} または {type:'card',folder,front,back,at,ok,ng,last}
+   と {type:'day',n,hit}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
    last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
 const KEY='tango-cho';
 let items=new Map(),server=new Map(),col=null,ready=false;
@@ -241,6 +262,41 @@ const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
 const fname=f=>f==='all'?'すべてのカード':items.get(f)?.name||'';
 const addCard=(folder,front,back,i=0)=>write(newId(),'set',{type:'card',folder,front,back,at:Date.now()+i/1000,ok:0,ng:0,last:null});
 
+/* ---------- 学習の記録 ---------- */
+const dayId=d=>`d-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayN=id=>items.get(id)?.n||0;
+function logDay(id,n,hit){
+  const d=items.get(id)||{n:0,hit:0},v={type:'day',n:Math.max(0,d.n+n),hit:Math.max(0,d.hit+hit)};
+  if(v.n)write(id,'set',v);else if(items.has(id))write(id,'del');
+}
+function streaks(){
+  const d=new Date();d.setHours(12,0,0,0);
+  if(!dayN(dayId(d)))d.setDate(d.getDate()-1);   // 今日まだでも、昨日までの連続は切れていない
+  let now=0,best=0,run=0,prev=null;
+  while(dayN(dayId(d))){now++;d.setDate(d.getDate()-1)}
+  for(const id of[...items].filter(([,v])=>v.type==='day'&&v.n).map(x=>x[0]).sort()){
+    const[y,m,k]=id.slice(2).split('-').map(Number),t=Date.UTC(y,m-1,k)/864e5;
+    run=prev===t-1?run+1:1;prev=t;best=Math.max(best,run);
+  }
+  return{now,best};
+}
+let month=0,picked=null;   // month は今月から何か月ずらすか
+function drawCal(){
+  const now=new Date(),today=dayId(now),m=new Date(now.getFullYear(),now.getMonth()+month,1),y=m.getFullYear(),mo=m.getMonth();
+  const last=new Date(y,mo+1,0).getDate(),foc=document.activeElement?.dataset?.d;
+  let h=[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join(''),cnt=0;
+  for(let k=1;k<=last;k++){
+    const id=dayId(new Date(y,mo,k)),n=dayN(id);if(n)cnt++;
+    h+=`<button data-d="${id}" ${k===1?`style="grid-column-start:${m.getDay()+1}"`:''} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${mo+1}月${k}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${k}<small>${n||'&nbsp;'}</small></button>`;
+  }
+  $('days').innerHTML=h;if(foc)$('days').querySelector(`[data-d="${foc}"]`)?.focus();
+  $('mname').textContent=`${y}年${mo+1}月`;$('mnext').disabled=month>=0;
+  const s=streaks();
+  $('stats').innerHTML=[['連続学習',s.now,'日'],['いちばん長い連続',s.best,'日'],[`${mo+1}月に勉強した日`,cnt,'日']].map(([t,n,u])=>`<div><dt>${t}</dt><dd><b>${n}</b> ${u}</dd></div>`).join('');
+  const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number);
+  $('dinfo').textContent=(id===today?'今日':`${dm}月${dd}日`)+(d?.n?`は${d.n}枚に答えて、${d.hit}枚わかりました`:id===today?'はまだ勉強していません':'の記録はありません');
+}
+
 /* ---------- 画面 ---------- */
 let quiz=null,hero=null,shown=100,editing=null,lastView='';
 const route=()=>{
@@ -264,6 +320,7 @@ function drawHome(){
   $('heroword').textContent=hero?items.get(hero).front:fs.length?'カードを入れよう':'最初のフォルダを作ろう';
   $('herotext').textContent=cs.length?`${cs.length}枚のうち${cs.filter(c=>c.last===1).length}枚おぼえた`:fs.length?'下のフォルダを開くと、カードを追加できます。':'「英単語」「歴史」など、下の欄に名前を入れてください。';
   $('herobtns').hidden=!cs.length;
+  drawCal();
   $('folders').innerHTML=fs.map(f=>{
     const c=cs.filter(c=>c.folder===f.id),ok=c.filter(c=>c.last===1).length;
     return`<li><button class="paper ringed" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note">${c.length?`${c.length}枚・おぼえた ${ok}枚`:'まだカードがありません'}</span>${c.length?`<span class="bar"><i style="width:${ok/c.length*100}%"></i></span>`:''}</button></li>`}).join('');
@@ -325,13 +382,16 @@ const flip=()=>{quiz.flip=!quiz.flip;drawQuiz()};
 function answer(ok){
   if(!quiz.flip)return;
   const id=quiz.ids[quiz.i],{ok:o=0,ng=0,last=null}=items.get(id);
-  quiz.log.push({id,hit:ok,prev:{ok:o,ng,last}});
+  const day=dayId(new Date());
+  quiz.log.push({id,day,hit:ok,prev:{ok:o,ng,last}});
   quiz.i++;quiz.flip=false;
+  logDay(day,1,ok?1:0);
   write(id,'patch',ok?{ok:o+1,last:1}:{ng:ng+1,last:0});
   render();
 }
 function undo(){
   const l=quiz.log.pop();if(!l)return;
+  if(l.day)logDay(l.day,-1,l.hit?-1:0);
   if(items.has(l.id))write(l.id,'patch',l.prev);
   quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;render();
 }
@@ -339,6 +399,7 @@ const missedIds=()=>quiz.log.filter(l=>!l.hit&&items.has(l.id)).map(l=>l.id);
 function drawResult(){
   const n=quiz.log.length,hit=quiz.log.filter(l=>l.hit).length,m=missedIds();
   $('score').textContent=hit;$('scoreof').textContent=`/ ${n}枚 わかった`;
+  const st=streaks().now;$('rstreak').textContent=st>1?`${st}日連続で勉強中！`:'今日の勉強をカレンダーに記録しました';
   $('rmsg').textContent=hit===n?'全部わかりました！':'わからなかったカード';
   $('missed').innerHTML=m.map(id=>items.get(id)).map(c=>`<li><b>${esc(c.front)}</b>\n${esc(c.back)}</li>`).join('');
   $('again').hidden=!m.length;
@@ -363,6 +424,10 @@ addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').for
 
 on('playall','click',()=>openPlay('all'));
 on('seeall','click',()=>go('f-all'));
+on('seecal','click',()=>$('cal').scrollIntoView());
+on('mprev','click',()=>{month--;picked=null;drawCal()});on('mnext','click',()=>{month++;picked=null;drawCal()});
+on('days','click',e=>{const b=e.target.closest('[data-d]');if(b){picked=b.dataset.d;drawCal()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
 on('back','click',()=>go(''));
