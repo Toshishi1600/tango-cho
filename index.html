@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>単語帳</title>
-<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
+<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダに分けて保存し、ランダムに出題して「わかる」「わからない」で答える。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加、ファイルへのバックアップと復元ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -89,6 +89,11 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .grid button small{display:block;font-size:13px;font-weight:700}
 .grid .l1{background:#efd9c0}.grid .l2{background:#d5b08c}.grid .l3{background:var(--main);color:var(--on)}
 .grid .today{border-color:var(--ink)}.grid [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:-1px}.grid button:disabled{opacity:.4}
+#bk{margin-top:40px}#bk .paper{margin-top:14px;padding:18px;display:grid;gap:14px}
+#rfile{padding:9px;min-height:0}#rfile::file-selector-button{font:inherit;font-weight:700;min-height:40px;margin-right:12px;padding:4px 14px;border:0;border-radius:8px;background:var(--main);color:var(--on)}
+#rmode{display:grid}#rmode .seg small{display:block;font-size:13px;font-weight:500}
+summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-content:center}
+#sync{position:fixed;top:0;left:0;right:0;background:var(--main);color:var(--on);text-align:center;font-size:14px;font-weight:700;padding:6px 16px;z-index:6}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
 @media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards button span:not(.st){grid-column:1/-1;grid-row:2}}
@@ -117,6 +122,14 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
         <div class="grid" id="days"></div>
       </div>
       <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
+    </div>
+  </section>
+  <section id="bk">
+    <h2>バックアップ</h2>
+    <div class="paper">
+      <p>カード、フォルダ、学習カレンダーの記録を、まとめて1つのファイルに保存できます。</p>
+      <div class="row"><button class="go" id="bopen">バックアップする</button><button id="ropen">復元する</button></div>
+      <p class="note" id="blast"></p>
     </div>
   </section>
 </main>
@@ -187,6 +200,29 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
   <div class="row"><button type="button" class="go" id="xcopy">コピー</button><button class="txt">閉じる</button></div>
 </form></dialog>
 
+<dialog id="dback" aria-labelledby="dkt"><form method="dialog">
+  <h2 id="dkt">バックアップ</h2>
+  <p id="bsum"></p>
+  <button type="button" class="go big" id="bsave" hidden>ファイルに保存</button>
+  <p class="note" id="bhint">iPhoneでは、保存先に「“ファイル”に保存」を選んでください。</p>
+  <button type="button" id="bcopy">文字としてコピー</button>
+  <p class="note">コピーした場合は「メモ」などに貼り付けて残せます。途中を書き換えると復元できなくなります。</p>
+  <button class="txt">閉じる</button>
+</form></dialog>
+
+<dialog id="drest" aria-labelledby="drt"><form id="rform">
+  <h2 id="drt">復元</h2>
+  <label>バックアップのファイル<input type="file" id="rfile" accept="application/json,.json,text/plain,.txt"></label>
+  <details id="rpaste"><summary>コピーした文字から復元する</summary><textarea id="rtext" rows="4" aria-label="バックアップの文字" placeholder="ここに貼り付け"></textarea></details>
+  <p id="rsum" role="status"></p>
+  <fieldset id="rmode"><legend>戻し方</legend>
+    <label class="seg"><input type="radio" id="rm-add" name="mode" value="add" checked><span>足りない分だけ戻す<small>今あるカードと記録は変えずに、なくなったものを戻します</small></span></label>
+    <label class="seg"><input type="radio" id="rm-all" name="mode" value="all"><span>バックアップの時点に丸ごと戻す<small>バックアップのあとに追加・変更した内容は消えます</small></span></label>
+  </fieldset>
+  <div class="row"><button class="go big" id="rgo" disabled>復元する</button><button type="button" class="txt" data-close>やめる</button></div>
+</form></dialog>
+
+<div id="sync" role="status" hidden></div>
 <div id="toast" role="status" hidden><span></span><button></button></div>
 
 <script>
@@ -202,33 +238,37 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
    と {type:'day',n,hit}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
    last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
 const KEY='tango-cho';
-let items=new Map(),server=new Map(),col=null,ready=false;
+let items=new Map(),server=new Map(),col=null,ready=false,hold=false,later=0;
 const pending=new Map(),busy=new Map();   // id → {op:'set'|'patch'|'del',data}
 
 const applyOp=(m,id,w)=>{if(w.op==='del')m.delete(id);else if(w.op==='set')m.set(id,w.data);else if(m.has(id))m.set(id,{...m.get(id),...w.data})};
 const rebuild=()=>{items=new Map(server);for(const q of[busy,pending])for(const[id,w]of q)applyOp(items,id,w)};
 function write(id,op,data){
   applyOp(items,id,{op,data});
-  if(!col){if(!ls.set(KEY,[...items]))toast('この端末に保存できませんでした');return}
+  if(!col){if(!hold&&!ls.set(KEY,[...items]))toast('この端末に保存できませんでした');return}
   const p=pending.get(id);
   pending.set(id,op==='patch'&&p&&p.op!=='del'?{op:p.op,data:{...p.data,...data}}:{op,data});
   pump();
 }
+function batch(fn){hold=true;try{fn()}finally{hold=false}if(!col&&!ls.set(KEY,[...items]))toast('この端末に保存できませんでした')}
 function pump(){
+  const left=pending.size+busy.size;
+  $('sync').hidden=left<=20;$('sync').textContent=`保存中です。閉じずにお待ちください（残り${left}件）`;
   for(const[id,w]of pending){
     if(busy.size>=4)return;
     if(busy.has(id))continue;
     pending.delete(id);busy.set(id,w);
     send(id,w).then(()=>applyOp(server,id,w),e=>{
       toast(e?.code==='quota_exceeded'?'保存できる量がいっぱいです。カードを減らしてください':'保存できませんでした。もう一度試してください');
-    }).finally(()=>{busy.delete(id);rebuild();render();pump()});
+      busy.delete(id);rebuild();render();
+    }).finally(()=>{busy.delete(id);pump()});
   }
 }
 async function send(id,w){
   const ref=col.doc(id);
   for(let n=0;;n++){
     try{return await(w.op==='del'?ref.delete():w.op==='set'?ref.set(w.data):ref.update(w.data))}
-    catch(e){if(n>=5||!['unavailable','resource_exhausted'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,500*2**n+Math.random()*400))}
+    catch(e){if(n>=({unavailable:5,resource_exhausted:12}[e?.code]||0))throw e;await new Promise(r=>setTimeout(r,Math.min(500*2**n,15000)+Math.random()*400))}
   }
 }
 function useLocal(msg){
@@ -247,7 +287,8 @@ async function boot(){
     if(s.empty&&s.metadata.fromCache&&!ready)return;
     clearTimeout(slow);
     server=new Map(s.docs.map(d=>[d.id,d.data()]));
-    rebuild();ready=true;render();
+    if(!ready){rebuild();ready=true;render()}
+    else if(!later)later=setTimeout(()=>{later=0;rebuild();render()},80);
   },()=>{
     clearTimeout(slow);
     const m='保存先との接続が切れました。ページを開き直してください。';
@@ -321,6 +362,7 @@ function drawHome(){
   $('herotext').textContent=cs.length?`${cs.length}枚のうち${cs.filter(c=>c.last===1).length}枚おぼえた`:fs.length?'下のフォルダを開くと、カードを追加できます。':'「英単語」「歴史」など、下の欄に名前を入れてください。';
   $('herobtns').hidden=!cs.length;
   drawCal();
+  const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
   $('folders').innerHTML=fs.map(f=>{
     const c=cs.filter(c=>c.folder===f.id),ok=c.filter(c=>c.last===1).length;
     return`<li><button class="paper ringed" data-f="${esc(f.id)}"><b>${esc(f.name)}</b><span class="note">${c.length?`${c.length}枚・おぼえた ${ok}枚`:'まだカードがありません'}</span>${c.length?`<span class="bar"><i style="width:${ok/c.length*100}%"></i></span>`:''}</button></li>`}).join('');
@@ -407,15 +449,15 @@ function drawResult(){
 
 /* ---------- 操作 ---------- */
 let tt;
-function toast(msg,label,fn){
+function toast(msg,label,fn,ms=8000){
   clearTimeout(tt);const[s,b]=$('toast').children;
   s.textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('toast').hidden=true;fn()};
-  $('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,label?8000:3500);
+  $('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,label?ms:3500);
 }
 function removeAll(ids,msg){
   const old=ids.map(id=>[id,items.get(id)]).filter(x=>x[1]);
-  for(const[id]of old)write(id,'del');
-  toast(msg,'元に戻す',()=>{for(const[id,v]of old)write(id,'set',v);render()});
+  batch(()=>{for(const[id]of old)write(id,'del')});
+  toast(msg,'元に戻す',()=>{batch(()=>{for(const[id,v]of old)write(id,'set',v)});render()});
 }
 const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
 const submit=(id,fn)=>on(id,'submit',e=>{e.preventDefault();fn()});
@@ -458,9 +500,70 @@ const parse=t=>t.split(/\r?\n/).map(l=>{
 const drawBulk=()=>{const n=parse($('btext').value).length;$('bgo').disabled=!n;$('bgo').textContent=n?`${n}枚を追加`:'追加'};
 on('bulk','click',()=>{drawBulk();$('dbulk').showModal()});
 on('btext','input',drawBulk);
-submit('bform',()=>{const p=parse($('btext').value),f=route().f;p.forEach(([a,b],i)=>addCard(f,a,b,i));$('btext').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
+submit('bform',()=>{const p=parse($('btext').value),f=route().f;batch(()=>p.forEach(([a,b],i)=>addCard(f,a,b,i)));$('btext').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
 on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)).join('\n');$('dcopy').showModal()});
 on('xcopy','click',async()=>{try{await navigator.clipboard.writeText($('xtext').value);$('xcopy').textContent='コピーしました'}catch{$('xtext').select();$('xcopy').textContent='選択しました。コピーしてください'}setTimeout(()=>$('xcopy').textContent='コピー',2500)});
+
+/* ---------- バックアップと復元 ---------- */
+const jpDate=t=>{const d=new Date(t);return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const num=v=>Number.isFinite(v)&&v>=0?v:0,str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const okId=id=>typeof id==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(id);
+// 読み込んだ1件を、アプリが使う項目だけに整える。使えないものは null
+function clean(id,v){
+  if(!okId(id)||!v||typeof v!=='object')return null;
+  if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit)}:null;
+  if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at)};
+  if(v.type==='card'&&str(v.front,500))return{type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
+  return null;
+}
+const same=(id,a,b)=>JSON.stringify(clean(id,a))===JSON.stringify(clean(id,b));
+const counts=m=>{const n=t=>[...m.values()].filter(v=>v.type===t).length;return`フォルダ${n('folder')}個、カード${n('card')}枚、学習記録${n('day')}日分`};
+const backupText=()=>JSON.stringify({app:KEY,version:1,saved:Date.now(),items:[...items]});
+function parseBackup(t){
+  let d;try{d=JSON.parse(t.trim())}catch{return null}
+  if(d?.app!==KEY||d.version!==1||!Array.isArray(d.items))return null;
+  const m=new Map();
+  for(const x of d.items){if(!Array.isArray(x))continue;const v=clean(x[0],x[1]);if(v)m.set(x[0],v)}
+  return m.size?{items:m,saved:num(d.saved)}:null;
+}
+function restore(b,mode){
+  const want=new Map(b.items),old=new Map();
+  const has=f=>want.get(f)?.type==='folder'||mode==='add'&&items.get(f)?.type==='folder';
+  for(const[id,v]of want)if(v.type==='card'&&!has(v.folder)){   // フォルダが見つからないカードの受け皿
+    want.set('restored',{type:'folder',name:'復元したカード',at:Date.now()});want.set(id,{...v,folder:'restored'});
+  }
+  batch(()=>{
+    for(const[id,v]of want){
+      if(items.has(id)&&(mode==='add'||same(id,items.get(id),v)))continue;
+      old.set(id,items.get(id));write(id,'set',v);
+    }
+    if(mode==='all')for(const id of[...items.keys()])if(!want.has(id)){old.set(id,items.get(id));write(id,'del')}
+  });
+  render();
+  if(!old.size)return toast('戻すものはありませんでした。今の内容と同じです');
+  toast('復元しました','取り消す',()=>{batch(()=>{for(const[id,v]of old)v?write(id,'set',v):write(id,'del')});render()},20000);
+}
+let saver=null,loaded=null,readNo=0;
+if(window.claude?.use)claude.use('downloads').then(d=>{saver=d&&(f=>d.save(f));$('bsave').hidden=!d;$('bhint').hidden=!d},()=>{$('bhint').hidden=true});
+else{
+  saver=async f=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data],{type:'application/json'}));a.download=f.filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)};
+  $('bsave').hidden=false;
+}
+const backedUp=msg=>{ls.set(KEY+'-backup',Date.now());$('dback').close();render();toast(msg)};
+on('bopen','click',()=>{$('bsum').textContent=items.size?counts(items)+'を保存します。':'まだ保存するものがありません。';$('bsave').disabled=$('bcopy').disabled=!items.size;$('dback').showModal()});
+on('bsave','click',async()=>{
+  try{await saver({filename:`tango-cho-${dayId(new Date()).slice(2)}.json`,data:backupText()});backedUp('バックアップを保存しました')}
+  catch(e){$('bsum').textContent=e?.code==='declined'?'保存をやめました。':e?.code==='rate_limited'?'少し待ってから、もう一度押してください。':'ここではファイルに保存できませんでした。「文字としてコピー」を使ってください。'}
+});
+on('bcopy','click',async()=>{try{await navigator.clipboard.writeText(backupText());backedUp('コピーしました。「メモ」などに貼り付けてください')}catch{$('bsum').textContent='コピーできませんでした。もう一度押してみてください。'}});
+function check(t){
+  loaded=t.trim()?parseBackup(t):null;$('rgo').disabled=!loaded;
+  $('rsum').textContent=loaded?`${loaded.saved?jpDate(loaded.saved)+'の':''}バックアップです。${counts(loaded.items)}が入っています。`:t.trim()?'この単語帳のバックアップとして読み取れませんでした。':'';
+}
+on('ropen','click',()=>{$('rform').reset();$('rpaste').open=false;readNo++;check('');$('drest').showModal()});
+on('rfile','change',async()=>{const f=$('rfile').files[0],n=++readNo;$('rtext').value='';check('');if(!f)return;let t='';try{t=await f.text()}catch{}if(n===readNo)check(t||'?')});
+on('rtext','input',()=>{readNo++;$('rfile').value='';check($('rtext').value)});
+submit('rform',()=>{if(!loaded)return;const b=loaded,m=new FormData($('rform')).get('mode');$('drest').close();restore(b,m)});
 
 on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
 submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();begin(ids,o.dir,playF)});
