@@ -168,7 +168,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="bar"><i id="qbar"></i></div>
   <div id="stage"></div>
   <div class="ans"><button class="go" id="show">答えを見る</button><button id="ng">わからない</button><button id="ok">わかる</button></div>
-  <div class="row"><button class="txt" id="undo">1枚戻る</button><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span></div>
+  <div class="row"><button class="txt" id="undo">1枚戻る</button><button class="push" id="turn"></button></div>
+  <div class="row"><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span></div>
 </main>
 
 <main id="result" hidden>
@@ -457,6 +458,7 @@ function drawQuiz(){
   $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
   $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
   $('undo').disabled=!quiz.log.length;
+  $('turn').textContent='向き：'+OPT.dir.find(([v])=>v===quiz.dir)[1];
   const k=JSON.stringify([quiz.i,a,b]);
   if($('stage')._k!==k){
     $('stage')._k=k;
@@ -466,6 +468,13 @@ function drawQuiz(){
   $('flip').classList.toggle('on',quiz.flip);
   $('flip').children[0].ariaHidden=quiz.flip;$('flip').children[1].ariaHidden=!quiz.flip;
   $('show').hidden=quiz.flip;$('ng').hidden=$('ok').hidden=!quiz.flip;
+}
+// 途中で向きを変える。答えを見たあとなら、今のカードはそのままで次から変える
+function turn(){
+  const rev=quiz.dir==='mix'?!quiz.rev[quiz.i]:quiz.dir==='fb';
+  quiz.dir=rev?'bf':'fb';
+  quiz.rev=quiz.rev.map((v,i)=>i===quiz.i&&quiz.flip?v:rev);
+  drawQuiz();toast((quiz.flip?'次のカードから、':'')+(rev?'裏（説明）を先に出します':'表（単語）を先に出します'));
 }
 const flip=()=>{quiz.flip=!quiz.flip;drawQuiz()};
 function answer(ok){
@@ -634,7 +643,7 @@ on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
 submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();begin(ids,o.dir,playF,[...playT])});
 const leave=()=>go(quiz.f==='all'?'':'f-'+quiz.f);
 on('quit','click',leave);on('done','click',leave);
-on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);
+on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);on('turn','click',turn);
 on('again','click',()=>begin(shuffle(missedIds()),quiz.dir,quiz.f,quiz.tags));
 on('redo','click',()=>begin(shuffle(quiz.ids.filter(id=>items.has(id))),quiz.dir,quiz.f,quiz.tags));
 let sx=null,swiped=false;
