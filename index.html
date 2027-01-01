@@ -40,8 +40,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 .links{margin-left:-8px;gap:2px 10px}
-.lhead{margin:24px 0 12px}.lhead input{flex:1 1 200px;width:auto}
-#cards{list-style:none;margin:0;padding:0 0 0 12px;display:grid;gap:16px}
+#cards{list-style:none;margin:20px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
 #cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
 #cards b{font-size:18px;font-weight:900;line-height:1.45}
@@ -88,13 +87,15 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #undo{margin-left:-8px}#quiz{padding-top:10px}
 #folder{padding-top:0}#fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 8px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
 .pill{flex:none;position:relative;height:34px;min-height:0;padding:0 14px;border-radius:9px;font-size:15px;line-height:1.2;border:0;background:#8f6c53;color:var(--on)}.pill::after{content:"";position:absolute;inset:-8px -12px}#fbarname{flex:1;font-size:21px;font-weight:900;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
+#search{flex:1;height:34px;min-height:0;padding:0 10px;border-radius:9px;-webkit-appearance:none;appearance:none}#search::-webkit-search-cancel-button{display:none}
+#sopen svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 #fbar.on{box-shadow:0 2px 0 var(--edge)}#fbar.on #fbarname{visibility:visible}
 @media(hover:none){.note.push{display:none}}@media(hover:hover){.note.touch{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
 .chips button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
 #ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
-#tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin-bottom:12px}
+#tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin:20px 0 14px}
 #otag{max-height:160px;overflow-y:auto}
 #cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}#cstreak{color:var(--blue)}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -153,12 +154,11 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </main>
 
 <main id="folder" hidden>
-  <div id="fbar"><button class="pill" id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b></div>
+  <div id="fbar"><button class="pill" id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグ" autocomplete="off" enterkeyhint="search" hidden><button class="pill" id="sopen"></button></div>
   <h1 id="ftitle"></h1>
   <p id="fstat"></p>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
-  <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグで検索"></div>
   <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
   <ul id="cards"></ul>
   <button id="more">もっと見る</button>
@@ -428,7 +428,7 @@ function render(){
   const r=route();
   for(const v of['loading','home','folder','quiz','result'])$(v).hidden=v!==r.v;
   const k=r.v+(r.f||'');
-  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')$('search').value='';tagF=null}
+  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')showSearch(false);tagF=null}
   ({home:drawHome,folder:()=>drawFolder(r.f),quiz:drawQuiz,result:drawResult})[r.v]();
 }
 function drawHome(){
@@ -457,6 +457,11 @@ function drawPick(){
   const all=tally(list('card')).slice(0,20).map(([t])=>[t]);
   for(const[i,b]of PICK){const cur=toTags($(i).value);chips(b,all,t=>cur.includes(t))}
 }
+function showSearch(open){
+  $('search').hidden=!open;$('fbarname').hidden=open;if(!open)$('search').value='';
+  $('sopen').innerHTML=open?'閉じる':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/></svg>検索';
+  $('sopen').ariaExpanded=open;
+}
 function drawFolder(f){
   const all=cardsIn(f),q=$('search').value.trim().toLowerCase();
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
@@ -466,6 +471,7 @@ function drawFolder(f){
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
   $('bulk').hidden=$('fedit').hidden=f==='all';
+  $('sopen').hidden=!all.length&&$('search').hidden;
   $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
   $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button class="paper ringed" data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
@@ -646,14 +652,16 @@ function addNow(more){
   }
   if(lackQ('csubs')){$('asaved').textContent='追加問題の問題文を入れてください';return}
   addCard($('cfolder').value,front,back,toTags($('ctags').value),0,readSubs('csubs'));
-  $('cfront').value=$('cback').value='';setSubs('csubs',[]);$('search').value='';tagF=null;
+  $('cfront').value=$('cback').value='';setSubs('csubs',[]);showSearch(false);tagF=null;
   if(more){$('asaved').textContent=`「${front.length>12?front.slice(0,12)+'…':front}」を追加しました`;$('dadd').scrollTop=0;$('cfront').focus()}
   else{$('ctags').value='';$('dadd').close();toast('追加しました')}
   render();
 }
 submit('cadd',()=>addNow(false));on('cmore','click',()=>addNow(true));
 for(const[t,f]of[['cback','cadd'],['eback','eform']])on(t,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$(f).requestSubmit()}});
-on('search','input',()=>{shown=100;render()});
+on('sopen','click',()=>{const open=$('search').hidden;showSearch(open);if(open)$('search').focus({preventScroll:true});shown=100;render()});
+on('search','input',()=>{shown=100;render();$('cards').scrollIntoView()});   // 結果の先頭を見せる
+on('search','keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')$('search').blur();else if(e.key==='Escape'){showSearch(false);render();$('sopen').focus()}});
 on('more','click',()=>{shown+=100;render()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
