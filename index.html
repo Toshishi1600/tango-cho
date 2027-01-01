@@ -727,14 +727,12 @@ function lackQ(box){const x=rawSubs(box).find(x=>!x.q&&x.a);if(x)x.el.focus();re
 const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
 const submit=(id,fn)=>on(id,'submit',e=>{e.preventDefault();fn()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-// スマホで入力欄を押したら、キーボードに隠れない上のほうまで動かす
+// スマホで入力中は、下に余白を足す（手でスクロールすれば、下のほうの欄もキーボードより上へ出せる）。位置は勝手に動かさない
 const isField=e=>e?.matches?.('textarea,input:not([type=radio],[type=checkbox],[type=file],[type=date])');
 const touch=matchMedia('(hover:none)');
 addEventListener('focusin',e=>{
   const f=e.target,d=f.closest?.('dialog');if(!d||!touch.matches||!isField(f)||f.readOnly)return;
   d.classList.add('typing');
-  const r=f.getBoundingClientRect(),top=(d.querySelector('.ehead')||d).getBoundingClientRect(),head=d.querySelector('.ehead')?top.bottom:Math.max(0,top.top);
-  if(r.bottom>innerHeight*.43||r.top<head+30)d.scrollTop+=r.top-head-34;
 });
 addEventListener('focusout',e=>{const d=e.target.closest?.('dialog');if(d)setTimeout(()=>{if(!d.contains(document.activeElement)||!isField(document.activeElement))d.classList.remove('typing')},400)});
 addEventListener('hashchange',()=>{moved();document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()});
