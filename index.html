@@ -40,10 +40,9 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #folders b{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
 #fadd{margin-top:22px;display:flex;gap:10px}#fadd button{flex:none}
-.tools{margin:18px 0 24px}
-#cadd{padding:18px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start}
-#cadd .row,#cwhere{grid-column:1/-1}
-.lhead{margin:32px 0 12px}.lhead input{flex:1 1 200px;width:auto}
+.tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
+.links{margin-left:-8px;gap:2px 10px}
+.lhead{margin:24px 0 12px}.lhead input{flex:1 1 200px;width:auto}
 #cards{list-style:none;margin:0;padding:0;overflow:hidden}
 #cards li+li{border-top:1px solid var(--line)}
 #cards button{width:100%;border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:4px 16px;font-weight:500}
@@ -78,17 +77,16 @@ dialog form{display:grid;gap:16px}
 .subs{display:grid;gap:12px}.subs:not(:has(.sub))>div{display:none}
 .subs>div{display:grid;gap:12px}.sub{display:grid;gap:10px;padding:14px;border:2px dashed var(--edge);border-radius:12px}
 .sub .row b{font-size:14px}.sub .del{min-height:36px;padding-block:2px}.subs>button{justify-self:start}
-#csubs{grid-column:1/-1}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
 .seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 #back,#quit,#undo{margin-left:-8px}
-@media(hover:none){.note.push,#cadd .note{display:none}}
+@media(hover:none){.note.push{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
 .chips button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
-#ctagbox,#etagbox,#btagbox{margin-top:-4px}#ctagbox{grid-column:1/-1}.chips:empty{display:none}
+#ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
 #tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin-bottom:12px}
 #otag{max-height:160px;overflow-y:auto}
 #cal{margin-top:40px;scroll-margin-top:16px}
@@ -154,16 +152,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <button class="txt" id="back">← フォルダ一覧</button>
   <h1 id="ftitle"></h1>
   <p id="fstat"></p>
-  <div class="row tools"><button class="go big" id="play">ランダムに出題</button><button id="bulk">まとめて追加</button><button id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
-  <form id="cadd" class="paper">
-    <label id="cwhere">フォルダ<select id="cfolder"></select></label>
-    <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off" required></label>
-    <label>裏（説明）<textarea id="cback" rows="2" maxlength="5000"></textarea></label>
-    <label>タグ（なくてもOK・スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off" placeholder="動詞 重要"></label>
-    <div class="chips" id="ctagbox"></div>
-    <div class="subs" id="csubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
-    <div class="row"><button class="go">カードを追加</button><span class="note">説明欄では Ctrl / ⌘ + Enter でも追加できます</span></div>
-  </form>
+  <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
+  <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
   <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグで検索"></div>
   <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
   <ul id="cards" class="paper"></ul>
@@ -193,6 +183,17 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <fieldset id="odir"><legend>向き</legend></fieldset>
   <fieldset id="omax"><legend>枚数</legend></fieldset>
   <div class="row"><button class="go big" id="start"></button><button type="button" class="txt" data-close>やめる</button></div>
+</form></dialog>
+
+<dialog id="dadd" aria-labelledby="dat"><form id="cadd">
+  <div class="row ehead"><div><h2 id="dat">カードを追加</h2><p class="note" id="asaved" role="status"></p></div><button class="go check push" aria-label="追加して閉じる">✓</button></div>
+  <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off"></label>
+  <label>裏（説明）<textarea id="cback" rows="5" maxlength="5000"></textarea></label>
+  <div class="subs" id="csubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
+  <label>タグ（スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off"></label>
+  <div class="chips" id="ctagbox"></div>
+  <label>フォルダ<select id="cfolder"></select></label>
+  <div class="row"><button type="button" id="cmore">続けてもう1枚</button><button type="button" class="txt push" data-close>やめる</button></div>
 </form></dialog>
 
 <dialog id="dcard" aria-labelledby="dct"><form id="eform">
@@ -438,10 +439,10 @@ function drawFolder(f){
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
   $('bulk').hidden=$('fedit').hidden=f==='all';
-  $('cwhere').hidden=f!=='all';$('cadd').hidden=!list('folder').length;
+  $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
   $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${esc([f==='all'?fname(c.folder):'',subsOf(c).length?`追加問題${subsOf(c).length}問`:'',hash(c)].filter(Boolean).join('　'))}</small>`:''}</button></li>`).join('')
-    ||`<li class="empty">${q||tagF?'見つかりませんでした':'まだカードがありません。上の欄から1枚目を追加してください。'}</li>`;
+    ||`<li class="empty">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
   $('more').hidden=cs.length<=shown;
 }
 
@@ -591,12 +592,25 @@ for(const box of['csubs','esubs'])on(box,'click',e=>{
   if(b.closest('.sub')){b.closest('.sub').remove();$(box).lastElementChild.hidden=false;if(box==='esubs')saveEdit()}
   else addSub(box).focus();
 });
-submit('cadd',()=>{
-  const front=$('cfront').value.trim(),f=route().f;if(!front)return;
-  if(lackQ('csubs'))return toast('追加問題の問題文を入れてください');
-  addCard(f==='all'?$('cfolder').value:f,front,$('cback').value.trim(),toTags($('ctags').value),0,readSubs('csubs'));setSubs('csubs',[]);
-  $('cfront').value=$('cback').value='';$('search').value='';tagF=null;$('cfront').focus();render();toast('追加しました');
+const AHINT='✓ を押すと追加されます';
+on('addopen','click',()=>{   // 「やめる」で閉じた書きかけは、次に開いたときも残っている
+  const f=route().f;options($('cfolder'),f==='all'?'':f);if(!$('cfolder').value)$('cfolder').selectedIndex=0;
+  drawPick();$('asaved').textContent=AHINT;$('dadd').showModal();$('cfront').focus();
 });
+function addNow(more){
+  const front=$('cfront').value.trim(),back=$('cback').value.trim();
+  if(!front){
+    if(!more&&!back&&!rawSubs('csubs').some(x=>x.q||x.a))return $('dadd').close();
+    $('asaved').textContent='表（単語）を入れてください';return $('cfront').focus();
+  }
+  if(lackQ('csubs')){$('asaved').textContent='追加問題の問題文を入れてください';return}
+  addCard($('cfolder').value,front,back,toTags($('ctags').value),0,readSubs('csubs'));
+  $('cfront').value=$('cback').value='';setSubs('csubs',[]);$('search').value='';tagF=null;
+  if(more){$('asaved').textContent=`「${front.length>12?front.slice(0,12)+'…':front}」を追加しました`;$('dadd').scrollTop=0;$('cfront').focus()}
+  else{$('ctags').value='';$('dadd').close();toast('追加しました')}
+  render();
+}
+submit('cadd',()=>addNow(false));on('cmore','click',()=>addNow(true));
 for(const[t,f]of[['cback','cadd'],['eback','eform']])on(t,'keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();$(f).requestSubmit()}});
 on('search','input',()=>{shown=100;render()});
 on('more','click',()=>{shown+=100;render()});
