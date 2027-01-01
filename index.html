@@ -116,9 +116,9 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid>span{font-size:13px;font-weight:700;color:var(--soft)}
 .cbody>div:first-child{overflow-x:clip;margin-inline:-5px;padding-inline:5px}
-.grid button{min-height:46px;padding:2px 0;border:2px solid transparent;border-radius:10px;line-height:1.2;font-size:15px;font-weight:500}
-.grid button small{display:block;font-size:13px;font-weight:700}
-.grid .l1{background:#efd9c0}.grid .l2{background:#d5b08c}.grid .l3{background:var(--main);color:var(--on)}
+.grid button{min-height:52px;padding:3px 0;border:2px solid transparent;border-radius:10px;line-height:1.2;font-size:15px;font-weight:500}
+.grid button small{display:block;height:20px;margin:3px 2px 0;border-radius:7px;font-size:13px;line-height:20px;font-weight:900;white-space:nowrap}.grid small u{text-decoration:none;font-size:10px;font-weight:700}
+.grid .l1 small{background:#efd9c0}.grid .l2 small{background:#d5b08c}.grid .l3 small{background:var(--main);color:var(--on)}.grid .l1,.grid .l2,.grid .l3{font-weight:900}
 .grid .today{border-color:var(--ink)}.grid [aria-pressed=true]{outline:3px solid var(--blue);outline-offset:-1px}.grid button:disabled{opacity:.4}
 #bk{margin-top:40px}#bk .paper{margin-top:14px;padding:18px;display:grid;gap:14px}
 #rfile{padding:9px;min-height:0}#rfile::file-selector-button{font:inherit;font-weight:700;min-height:40px;margin-right:12px;padding:4px 14px;border:0;border-radius:8px;background:var(--main);color:var(--on)}
@@ -440,7 +440,7 @@ function drawCal(){
   const cnt=[...items].filter(([id,v])=>v.type==='day'&&v.n&&id.startsWith(dayId(m).slice(0,-2))).length;
   days.forEach((d,i)=>{
     const id=dayId(d),n=dayN(id);
-    h+=`<button data-d="${id}" ${i?'':`style="grid-column-start:${d.getDay()+1}"`} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${d.getDate()}<small>${n||'&nbsp;'}</small></button>`;
+    h+=`<button data-d="${id}" ${i?'':`style="grid-column-start:${d.getDay()+1}"`} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${d.getDate()}<small>${n?`${n}<u>枚</u>`:''}</small></button>`;
   });
   $('days').innerHTML=h;if(foc)$('days').querySelector(`[data-d="${foc}"]`)?.focus();
   $('mname').textContent=`${y}年${mo+1}月`;$('mnext').disabled=month>=0;
