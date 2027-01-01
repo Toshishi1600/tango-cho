@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>単語帳</title>
-<meta name="claude:search" content="単語帳（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダやタグで分けて保存し、ランダムに出題して「わかる」「わからない」で答える。カードに続けて出す追加問題も作れる。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加、ファイルへのバックアップと復元ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
+<title>ふかぼり単語帳</title>
+<meta name="claude:search" content="ふかぼり単語帳。IT資格などの暗記カード（フラッシュカード）アプリ。表に単語、裏に説明を書いたカードをフォルダやタグで分けて保存し、ランダムに出題して「わかる」「わからない」で答える。カードに続けて出す追加問題も作れる。苦手だけの出題、勉強した日と連続日数がわかる学習カレンダー、裏から表の出題、まとめて追加、ファイルへのバックアップと復元ができる。カフェオレ色の画面にリングで綴じた白いカード。Flashcards, vocabulary quiz, Anki や Quizlet のようなアプリ。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -74,8 +74,8 @@ dialog::backdrop{background:#4a3528aa}
 dialog form{display:grid;gap:16px}
 .ehead{position:sticky;top:-22px;margin:-22px -22px 0;padding:16px 22px 10px;background:var(--card);z-index:1;flex-wrap:nowrap}
 .check{flex:none;width:56px;height:56px;padding:0;border-radius:50%;font-size:26px;line-height:1}
-.subs{display:grid;gap:12px}.subs:not(:has(.sub))>div{display:none}
-.subs>div{display:grid;gap:12px}.sub{display:grid;gap:10px;padding:14px;border:2px dashed var(--edge);border-radius:12px}
+.subs{display:grid;gap:12px}.subs:not(:has(.sub))>div:first-child{display:none}
+.subs>div:first-child{display:grid;gap:12px}.subs>p{font-weight:700;font-size:14px}.tpl button{padding-inline:12px;font-size:14px}.sub{display:grid;gap:10px;padding:14px;border:2px dashed var(--edge);border-radius:12px}
 .sub .row b{font-size:14px}.sub .del{min-height:36px;padding-block:2px}.subs>button{justify-self:start}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
@@ -111,11 +111,11 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </style>
 </head>
 <body>
-<main id="loading"><h1>単語帳</h1><p id="loadmsg" style="margin-top:16px">読み込み中…</p></main>
+<main id="loading"><h1>ふかぼり単語帳</h1><p id="loadmsg" style="margin-top:16px">読み込み中…</p></main>
 
 <main id="home" hidden>
   <p id="note" class="paper" hidden></p>
-  <h1>単語帳</h1>
+  <h1>ふかぼり単語帳</h1>
   <section class="paper ringed hero">
     <b id="heroword"></b>
     <p id="herotext"></p>
@@ -189,7 +189,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="row ehead"><div><h2 id="dat">カードを追加</h2><p class="note" id="asaved" role="status"></p></div><button type="button" class="check push" data-close aria-label="やめる">✕</button><button class="go check" aria-label="追加して閉じる">✓</button></div>
   <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="cback" rows="5" maxlength="5000"></textarea></label>
-  <div class="subs" id="csubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
+  <div class="subs" id="csubs"><div></div><p>追加問題（タップで足せます）</p><div class="chips tpl" id="csubst"></div><button type="button">＋ 自分で問題を書く</button></div>
   <label>タグ（スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="ctagbox"></div>
   <label>フォルダ<select id="cfolder"></select></label>
@@ -200,7 +200,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="row ehead"><div><h2 id="dct">カードを編集</h2><p class="note" id="esaved" role="status"></p></div><button type="button" class="check push" id="ecancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>表（単語）<input id="efront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
-  <div class="subs" id="esubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
+  <div class="subs" id="esubs"><div></div><p>追加問題（タップで足せます）</p><div class="chips tpl" id="esubst"></div><button type="button">＋ 自分で問題を書く</button></div>
   <label>タグ（スペースで区切る）<input id="etags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="etagbox"></div>
   <label>フォルダ<select id="efolder"></select></label>
@@ -549,7 +549,15 @@ function addSub(box,x={id:newId(),q:'',a:''}){
   const[q,a]=d.querySelectorAll('textarea');q.value=x.q;a.value=x.a;q.id=box+'-q-'+x.id;a.id=box+'-a-'+x.id;
   $(box).firstElementChild.append(d);$(box).lastElementChild.hidden=$(box).querySelectorAll('.sub').length>=20;return q;
 }
-const setSubs=(box,l)=>{$(box).firstElementChild.replaceChildren();$(box).lastElementChild.hidden=false;l.forEach(x=>addSub(box,x))};
+const setSubs=(box,l)=>{$(box).firstElementChild.replaceChildren();$(box).lastElementChild.hidden=false;l.forEach(x=>addSub(box,x));drawTpl(box)};
+// ひな形：決まった問題文のあとに、自分がほかのカードで使った問題文をよく使う順に並べる
+const TPL=['対策方法は？','具体例は？','原因は？','仕組みは？','似た用語との違いは？'];
+function drawTpl(box){
+  const used=new Map(),cur=rawSubs(box).map(x=>x.q);
+  for(const c of list('card'))for(const x of subsOf(c))if(!TPL.includes(x.q)&&x.q.length<=30)used.set(x.q,(used.get(x.q)||0)+1);
+  const all=[...TPL,...[...used].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])];
+  $(box+'t').innerHTML=cur.length>=20?'':all.filter(q=>!cur.includes(q)).map(q=>`<button type="button" data-q="${esc(q)}">＋ ${esc(q)}</button>`).join('');
+}
 const rawSubs=box=>[...$(box).querySelectorAll('.sub')].map(d=>{const[q,a]=d.querySelectorAll('textarea');return{id:d.dataset.id,q:q.value.trim(),a:a.value.trim(),el:q}});
 // 前からある問題の記録は引き継ぐ。問題文が空なら前の問題文を残し、両方空なら消す
 const readSubs=(box,prev=[])=>rawSubs(box).map(({id,q,a})=>{const o=prev.find(x=>x.id===id);return{id,q:q||(a&&o?.q)||'',a,last:o?.last??null}}).filter(x=>x.q);
@@ -590,12 +598,15 @@ on('tdel','click',()=>changeTag([],'タグを削除しました。カードは�
 for(const box of['csubs','esubs'])on(box,'click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.closest('.sub')){b.closest('.sub').remove();$(box).lastElementChild.hidden=false;if(box==='esubs')saveEdit()}
+  else if(b.dataset.q){addSub(box,{id:newId(),q:b.dataset.q,a:''}).closest('.sub').querySelectorAll('textarea')[1].focus();if(box==='esubs')saveEdit()}
   else addSub(box).focus();
+  drawTpl(box);
 });
+for(const box of['csubs','esubs'])on(box,'change',()=>drawTpl(box));
 const AHINT='✓ を押すと追加されます';
 on('addopen','click',()=>{   // 「やめる」で閉じた書きかけは、次に開いたときも残っている
   const f=route().f;options($('cfolder'),f==='all'?'':f);if(!$('cfolder').value)$('cfolder').selectedIndex=0;
-  drawPick();$('asaved').textContent=AHINT;$('dadd').showModal();$('cfront').focus();
+  drawPick();drawTpl('csubs');$('asaved').textContent=AHINT;$('dadd').showModal();$('cfront').focus();
 });
 function addNow(more){
   const front=$('cfront').value.trim(),back=$('cback').value.trim();
