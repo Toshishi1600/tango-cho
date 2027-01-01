@@ -113,8 +113,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
 #dinfo{font-size:14px;flex:1}.drow{flex-wrap:nowrap}.drow .txt{flex:none}.month .drow{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}.month #dinfo{font-size:16px}
 .dmsg{font-size:21px;font-weight:900;line-height:1.4}#dbody{display:grid;gap:12px}#dbody .sum{margin:0;font-size:14px}#dbody h3{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:16px;font-weight:900}#dbody h3 i{width:12px;height:12px;border-radius:50%;background:var(--blue)}#dbody h3 i.ng{background:var(--red)}
-#dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;padding:8px 26px 8px 0;position:relative;font-size:16px;font-weight:500;list-style:none}#dbody summary::-webkit-details-marker{display:none}#dbody summary::after{content:"";position:absolute;right:6px;top:16px;width:8px;height:8px;border:solid #8f6c53;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}#dbody [open]>summary::after{top:20px;transform:rotate(225deg)}#dbody summary span{font-size:15px}#dbody summary small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
-#dbody details div{margin:0 0 12px;padding:12px 14px 4px;border-radius:12px;background:#f8ecdd;box-shadow:none}#dbody details p{white-space:pre-wrap;line-height:1.6}#dbody details .txt{margin-left:-8px;font-size:14px}
+#dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody li button{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;position:relative;width:100%;padding:8px 24px 8px 0;border:0;border-radius:0;text-align:left;font-weight:500}#dbody li button::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #8f6c53;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}#dbody li button span{font-size:15px}#dbody li button small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid>span{font-size:13px;font-weight:700;color:var(--soft)}
 .cbody>div:first-child{overflow-x:clip;overflow-clip-margin:4px}
@@ -421,8 +420,8 @@ function drawDay(id){
   const[y,m,k]=id.slice(2).split('-').map(Number),log=logOf(d),miss=Math.max(0,d.n-d.hit),by=new Map();
   $('ddt').textContent=`${m}月${k}日（${'日月火水木金土'[new Date(y,m-1,k).getDay()]}）`;
   for(const l of log){const[key,v]=l.split(' ');const o=by.get(key)||{c:0};o.c++;o.v=+v;by.set(key,o)}   // 同じカードは最後の答えで分ける
-  const rows=[...by].map(([key,o])=>({...o,f:find(key)})).filter(x=>x.f);
-  const part=(v,t,k)=>{const l=rows.filter(x=>x.v===v);return l.length?`<h3><i class="${k}"></i>${t}<b>${l.length}</b></h3><ul>${l.map(({f,c})=>`<li><details><summary><b>${esc(f.c.front)}</b>${f.sub?`<span>${esc(f.sub.q)}</span>`:''}${c>1?`<small>${c}回答えた</small>`:''}</summary><div class="paper"><p>${esc(f.sub?f.sub.a:f.c.back)||'説明なし'}</p><button type="button" class="txt" data-e="${esc(f.id)}">カードを編集</button></div></details></li>`).join('')}</ul>`:''};
+  const rows=[...by].map(([key,o])=>({...o,key,f:find(key)})).filter(x=>x.f);
+  const part=(v,t,k)=>{const l=rows.filter(x=>x.v===v);return l.length?`<h3><i class="${k}"></i>${t}<b>${l.length}</b></h3><ul>${l.map(({key,f,c})=>`<li><button type="button" data-k="${esc(key)}"><b>${esc(f.c.front)}</b>${f.sub?`<span>${esc(f.sub.q)}</span>`:''}${c>1?`<small>${c}回答えた</small>`:''}</button></li>`).join('')}</ul>`:''};
   $('dbody').innerHTML=`<p class="dmsg">${dayMsg(d)}</p><span class="mix" aria-hidden="true">${miss?`<i class="ng" style="flex:${miss}"></i>`:''}${d.hit?`<i class="ok" style="flex:${d.hit}"></i>`:''}</span>
     <p class="sum"><span><i class="ng"></i>わからなかった<b>${miss}</b></span><span><i class="ok"></i>覚えた<b>${d.hit}</b></span><span>正解率<b>${Math.round(d.hit/d.n*100)}</b>%</span></p>${part(0,'わからなかったカード','ng')}${part(1,'覚えたカード','ok')}`;
 }
@@ -479,8 +478,10 @@ function render(){
   const r=route();
   for(const v of['loading','home','folder','quiz','result'])$(v).hidden=v!==r.v;
   const k=r.v+(r.f||'');
+  const back=k!==lastView&&r.v==='home'&&quiz?.day;
   if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')showSearch(false);tagF=sel=null}
   ({home:drawHome,folder:()=>drawFolder(r.f),quiz:drawQuiz,result:drawResult})[r.v]();
+  if(back){const d=quiz.day;quiz.day=null;openDay(d)}
 }
 function mix(cs,head){
   const n=[null,0,1].map(v=>cs.filter(c=>state(c)===v).length),K=[['','まだ'],['ng','苦手'],['ok','おぼえた']],len=(cs.length+n.join('')).length;
@@ -624,7 +625,7 @@ function answer(ok){
   logDay(day,1,ok?1:0,key);
   if(sub)mark(id,sid,ok?1:0);
   else write(id,'patch',ok?{ok:o+1,last:1}:{ng:ng+1,last:0});
-  render();
+  if(quiz.day)leave();else render();
 }
 function undo(){
   const l=quiz.log.pop();if(!l)return;
@@ -787,13 +788,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!document.querySelector
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
   if(sel){const id=b.dataset.c;sel.delete(id)||sel.add(id);return drawSel()}
-  openCard(b.dataset.c);
-});
-function openCard(id){
-  const c=items.get(id);if(!c)return;editing=id;orig=fields(c);$('esaved').textContent=HINT;
+  editing=b.dataset.c;const c=items.get(editing);orig=fields(c);$('esaved').textContent=HINT;
   $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);popup('dcard');
-}
-on('dbody','click',e=>{const b=e.target.closest('[data-e]');if(b)openCard(b.dataset.e)});
+});
 /* 編集は自動保存。欄から離れたとき、タグを選んだとき、閉じたとき、アプリを離れたときに、変わった項目だけ書き込む */
 const HINT='自動で保存されます';
 const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(a[k])));
@@ -835,7 +832,9 @@ function revert(id,o,dlg){
 on('ecancel','click',()=>{saveEdit();const id=editing;editing=null;revert(id,orig,'dcard')});
 on('fcancel','click',()=>{saveFolder();const id=fEdit;fEdit=null;revert(id,{name:fOrig},'dfolder')});
 const flush=()=>{if(editing)saveEdit();if(fEdit)saveFolder()};
-on('eform','change',saveEdit);on('dcard','close',()=>{endEdit();if($('dday').open)drawDay(dayOpen)});
+on('eform','change',saveEdit);on('dcard','close',endEdit);
+// 記録のカードを押すと、その1枚だけ出題する。答えるか、やめると、記録の画面に戻る
+on('dbody','click',e=>{const k=e.target.closest('[data-k]')?.dataset.k,x=k&&find(k);if(x){begin([k],'fb',x.c.folder,[]);quiz.day=dayOpen}});
 submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').close()});
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
