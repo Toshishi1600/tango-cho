@@ -21,6 +21,7 @@ button:disabled{opacity:.45;cursor:default}
 .big{min-height:56px;font-size:18px;padding-inline:28px}
 .txt{border:0;padding-inline:8px;text-decoration:underline;text-underline-offset:4px}
 .del{color:var(--red)}
+.delbtn,.delgo{display:flex;align-items:center;justify-content:center;gap:8px;border-color:var(--red);color:var(--red);background:none}.delgo{background:var(--red);color:var(--on)}.delbtn{width:100%;margin-top:8px}.delbtn svg,.delgo svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 input,textarea,select{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
 textarea{resize:vertical;display:block}
@@ -243,14 +244,14 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <label>タグ（スペースで区切る）<input id="etags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="etagbox"></div>
   <label>フォルダ<select id="efolder"></select></label>
-  <div class="row"><button type="button" class="txt del push" id="edel">カードを削除</button></div>
+  <button type="button" class="delbtn" id="edel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/></svg>カードを削除</button>
 </form></dialog>
 
 <dialog id="dfolder" aria-labelledby="dft"><form id="fform">
   <div class="row ehead"><div><h2 id="dft">フォルダを編集</h2><p class="note" id="fsaved" role="status"></p></div><button type="button" class="check push" id="fcancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>名前<input id="frename" maxlength="60" autocomplete="off"></label>
   <label>試験日（なくてもOK）<input id="fdate" type="date"></label>
-  <div class="row"><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
+  <button type="button" class="delbtn" id="fdel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/></svg>フォルダを削除</button>
 </form></dialog>
 
 <dialog id="dtag" aria-labelledby="dgt"><form id="tform">
@@ -278,8 +279,8 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 
 <dialog id="dseldel" aria-labelledby="dsdt"><form id="sdform">
   <h2 id="dsdt"></h2>
-  <p>追加問題や学習の記録もいっしょに消えます。</p>
-  <div class="row"><button class="go">削除する</button><button type="button" class="txt" data-close>やめる</button></div>
+  <p id="dsdm"></p>
+  <div class="row"><button class="delgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5"/></svg>削除する</button><button type="button" class="txt" id="sdno" data-close>やめる</button></div>
 </form></dialog>
 
 <dialog id="dback" aria-labelledby="dkt"><form method="dialog">
@@ -835,7 +836,7 @@ on('selend','click',endSel);
 on('selall','click',()=>{sel=new Set(sel.size===found.length?[]:found);drawSel()});
 on('selact','click',e=>{
   const b=e.target.closest('button');if(!b||!sel?.size)return;
-  if(b.id==='seldel'){$('dsdt').textContent=`${sel.size}枚のカードを削除しますか？`;return popup('dseldel')}
+  if(b.id==='seldel'){const ids=[...sel];return askDel(`${ids.length}枚のカードを削除しますか？`,DELMSG,()=>{sel=null;removeAll(ids,`${ids.length}枚を削除しました`,15000);render()})}
   // 追加問題もふくめて、カード全体をその状態にそろえる
   const v=b.dataset.st===''?null:+b.dataset.st,n=sel.size,old=[...sel].map(id=>items.get(id)&&[id,items.get(id)]).filter(x=>x&&state(x[1])!==v);
   const put=f=>batch(()=>{for(const[id,c]of old)if(items.has(id))write(id,'patch',f(c))});
@@ -843,7 +844,11 @@ on('selact','click',e=>{
   sel=null;render();
   toast(`${n}枚を「${b.textContent}」にしました`,'元に戻す',()=>{put(c=>({last:c.last??null,...plan(c),...(subsOf(c).length?{subs:subsOf(c)}:{})}));render()},15000);
 });
-submit('sdform',()=>{const ids=[...sel||[]];$('dseldel').close();sel=null;if(ids.length)removeAll(ids,`${ids.length}枚を削除しました`,15000);render()});
+// 削除の前に必ず確認する。やめたら、元の画面がそのまま残る
+const DELMSG='追加問題や、このカードの記録もいっしょに消えます。';
+let delFn=null;
+function askDel(title,msg,fn){delFn=fn;$('dsdt').textContent=title;$('dsdm').textContent=msg;popup('dseldel','sdno')}
+submit('sdform',()=>{const fn=delFn;delFn=null;$('dseldel').close();fn?.()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!document.querySelector('dialog[open]')&&e.target.id!=='search')endSel()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
@@ -900,7 +905,7 @@ on('dbody','click',e=>{const k=e.target.closest('[data-k]')?.dataset.k,x=k&&find
 submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').close()});
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
+on('edel','click',()=>{const id=editing;askDel(`「${items.get(id)?.front||''}」を削除しますか？`,DELMSG,()=>{editing=null;$('dcard').close();removeAll([id],'カードを削除しました',15000);render()})});
 function openFolder(id){const f=items.get(id);if(f?.type!=='folder')return;fEdit=id;fOrig=ffields(f);$('frename').value=fOrig.name;$('fdate').value=fOrig.exam;$('fsaved').textContent=HINT;popup('dfolder')}
 on('fedit','click',()=>openFolder(route().f));
 // ホームのフォルダは、長押し（マウスなら右クリック）でも編集を開く
@@ -917,7 +922,10 @@ for(const t of['pointerup','pointercancel','pointerleave'])on('folders',t,unhold
 on('folders','contextmenu',e=>{const b=e.target.closest('[data-f]');if(b){e.preventDefault();if(b.dataset.f!=='all')holdOpen(b.dataset.f)}});
 $('folders').addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);   // 長押しで指を離したときは、フォルダに入らない
 submit('fform',()=>{endFolder();$('dfolder').close()});
-on('fdel','click',()=>{const f=fEdit,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
+on('fdel','click',()=>{
+  const f=fEdit,n=cardsIn(f);
+  askDel(`フォルダ「${fname(f)}」を削除しますか？`,n.length?`中のカード${n.length}枚もいっしょに消えます。`:'カードは入っていません。',()=>{fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました',15000);up('')});
+});
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
   const m=l.match(/^([^\t]*)\t(.*?)(?:\t(#.*))?$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
