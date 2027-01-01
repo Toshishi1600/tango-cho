@@ -92,7 +92,9 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .pill{flex:none;position:relative;height:34px;min-height:0;padding:0 14px;border-radius:9px;font-size:15px;line-height:1.2;border:0;background:#8f6c53;color:var(--on)}.pill::after{content:"";position:absolute;inset:-8px -12px}#fbarname{flex:1;font-size:21px;font-weight:900;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
 #search{flex:1;height:34px;min-height:0;padding:0 10px;border-radius:9px;-webkit-appearance:none;appearance:none}#search::-webkit-search-cancel-button{display:none}
 #sopen svg{width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-#fedit{display:block;max-width:100%;min-height:44px;margin:-4px 0;padding:4px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;opacity:1}#fedit svg{width:22px;height:22px;margin-left:10px;vertical-align:0;fill:none;stroke:#8f6c53;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}#fedit:disabled svg{display:none}
+#fedit{display:block;max-width:100%;min-height:44px;margin:-4px 0;padding:4px 0;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere;opacity:1}#fedit svg{width:30px;height:30px;margin-left:10px;vertical-align:-3px;fill:none;stroke:#8f6c53;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}#fedit:disabled svg{display:none}
+#fstat:empty{display:none}#fstat{margin-top:8px}.mix{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}#fstat i{background:var(--card)}#fstat i.ng{background:var(--red)}#fstat i.ok{background:var(--blue)}.mix i{min-width:6px}
+#fstat p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin-top:6px;font-size:14px;font-weight:700}#fstat b{margin:0 1px 0 4px;font-size:19px;font-weight:900}#fstat p i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:50%}
 #fbar.on{box-shadow:0 2px 0 var(--edge)}#fbar.on #fbarname{visibility:visible}
 @media(hover:none){.note.push{display:none}}@media(hover:hover){.note.touch{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -160,7 +162,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 <main id="folder" hidden>
   <div id="fbar"><button class="pill" id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグ" autocomplete="off" enterkeyhint="search" hidden><button class="pill" id="sopen"></button></div>
   <h1 id="fhead"><button id="fedit"><span id="ftitle"></span><svg viewBox="0 0 24 24" role="img" aria-label="編集"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19zM14 6l4 4"/></svg></button></h1>
-  <p id="fstat"></p>
+  <div id="fstat"></div>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button></div>
   <div id="lhead"><div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
@@ -488,7 +490,8 @@ function drawFolder(f){
   const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||has(c,words))).sort(SORT[$('sort').value]);
   $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
-  $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
+  const n=[null,0,1].map(v=>all.filter(c=>state(c)===v).length),K=[['','まだ'],['ng','苦手'],['ok','おぼえた']];
+  $('fstat').innerHTML=all.length?`<div class="mix" aria-hidden="true">${K.map(([k],i)=>n[i]?`<i class="${k}" style="flex:${n[i]}"></i>`:'').join('')}</div><p><span>全部で<b>${all.length}</b>枚</span>${K.map(([k,t],i)=>`<span><i class="${k}"></i>${t}<b>${n[i]}</b></span>`).join('')}</p>`:'';
   $('play').disabled=$('copy').disabled=!all.length;
   $('bulk').hidden=$('fedit').disabled=f==='all';
   $('sopen').hidden=!all.length&&$('search').hidden;
