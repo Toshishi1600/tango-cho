@@ -186,18 +186,18 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </form></dialog>
 
 <dialog id="dadd" aria-labelledby="dat"><form id="cadd">
-  <div class="row ehead"><div><h2 id="dat">カードを追加</h2><p class="note" id="asaved" role="status"></p></div><button class="go check push" aria-label="追加して閉じる">✓</button></div>
+  <div class="row ehead"><div><h2 id="dat">カードを追加</h2><p class="note" id="asaved" role="status"></p></div><button type="button" class="check push" data-close aria-label="やめる">✕</button><button class="go check" aria-label="追加して閉じる">✓</button></div>
   <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="cback" rows="5" maxlength="5000"></textarea></label>
   <div class="subs" id="csubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
   <label>タグ（スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="ctagbox"></div>
   <label>フォルダ<select id="cfolder"></select></label>
-  <div class="row"><button type="button" id="cmore">続けてもう1枚</button><button type="button" class="txt push" data-close>やめる</button></div>
+  <div class="row"><button type="button" id="cmore">続けてもう1枚</button></div>
 </form></dialog>
 
 <dialog id="dcard" aria-labelledby="dct"><form id="eform">
-  <div class="row ehead"><div><h2 id="dct">カードを編集</h2><p class="note" id="esaved" role="status"></p></div><button class="go check push" aria-label="完了">✓</button></div>
+  <div class="row ehead"><div><h2 id="dct">カードを編集</h2><p class="note" id="esaved" role="status"></p></div><button type="button" class="check push" id="ecancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>表（単語）<input id="efront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
   <div class="subs" id="esubs"><div></div><button type="button">＋ 追加問題を作る</button></div>
@@ -208,7 +208,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </form></dialog>
 
 <dialog id="dfolder" aria-labelledby="dft"><form id="fform">
-  <div class="row ehead"><div><h2 id="dft">フォルダを編集</h2><p class="note" id="fsaved" role="status"></p></div><button class="go check push" aria-label="完了">✓</button></div>
+  <div class="row ehead"><div><h2 id="dft">フォルダを編集</h2><p class="note" id="fsaved" role="status"></p></div><button type="button" class="check push" id="fcancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>名前<input id="frename" maxlength="60" autocomplete="off"></label>
   <div class="row"><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
 </form></dialog>
@@ -649,6 +649,16 @@ function endFolder(){
   const id=fEdit,o=fOrig;fEdit=null;
   if(items.has(id)&&items.get(id).name!==o)toast('保存しました','元に戻す',()=>{if(items.has(id))write(id,'patch',{name:o});render()});
 }
+// ✕：自動保存した分も含めて、開いたときの内容に戻して閉じる
+function revert(id,o,dlg){
+  const cur=items.get(id),now=cur&&(cur.type==='card'?fields(cur):{name:cur.name});
+  $(dlg).close();
+  if(!now||!Object.keys(diff(o,now)).length)return;
+  write(id,'patch',o);render();
+  toast('変更をやめました','やっぱり保存',()=>{if(items.has(id))write(id,'patch',now);render()});
+}
+on('ecancel','click',()=>{saveEdit();const id=editing;editing=null;revert(id,orig,'dcard')});
+on('fcancel','click',()=>{saveFolder();const id=fEdit;fEdit=null;revert(id,{name:fOrig},'dfolder')});
 const flush=()=>{if(editing)saveEdit();if(fEdit)saveFolder()};
 on('eform','change',saveEdit);on('dcard','close',endEdit);
 submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').close()});
