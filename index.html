@@ -43,14 +43,14 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 /* タグと並び順は同じ段。タグが多いときは折り返し、並び順は最後の段の右端 */
 #lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#selbtn{flex:none;width:62px;min-height:36px;padding:2px 0;border-radius:9px;font-size:15px}#tagf button{min-height:36px;padding:2px 12px}
 #sortrow{display:flex;align-items:center;gap:10px;margin-left:auto}#ccount{font-size:14px;font-weight:700}#ccount:empty{display:none}#sort{width:auto;height:36px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
-#cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
-#cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
-#cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
-#cards b{font-size:18px;font-weight:900;line-height:1.45}
-#cards .bk{padding-left:16px;border-left:2px dashed #d9c3aa;font-size:15px;line-height:1.6}#cards .bk.no{color:var(--soft)}
-#cards .st{align-self:start;justify-self:end;min-width:72px;padding:3px 10px;border-radius:99px;text-align:center;font-size:13px;line-height:1.4;font-weight:700;white-space:nowrap;background:#eadccb;color:var(--ink)}#cards .st.ng{background:var(--red);color:var(--on)}#cards .st.ok{background:var(--blue);color:var(--on)}
-#cards small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--soft);font-size:13px;font-weight:700}
-#cards i{font-style:normal;font-size:14px;line-height:1.4;padding:2px 10px;border:1.5px solid #b08d6e;border-radius:7px;background:#f8ecdd;color:var(--main);overflow-wrap:anywhere}
+:is(#cards,#missed){list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
+:is(#cards,#missed) button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
+:is(#cards,#missed) b,:is(#cards,#missed) span{overflow-wrap:anywhere;white-space:pre-wrap}
+:is(#cards,#missed) b{font-size:18px;font-weight:900;line-height:1.45}
+:is(#cards,#missed) .bk{padding-left:16px;border-left:2px dashed #d9c3aa;font-size:15px;line-height:1.6}:is(#cards,#missed) .bk.no{color:var(--soft)}
+:is(#cards,#missed) .st{align-self:start;justify-self:end;min-width:72px;padding:3px 10px;border-radius:99px;text-align:center;font-size:13px;line-height:1.4;font-weight:700;white-space:nowrap;background:#eadccb;color:var(--ink)}:is(#cards,#missed) .st.ng{background:var(--red);color:var(--on)}:is(#cards,#missed) .st.ok{background:var(--blue);color:var(--on)}
+:is(#cards,#missed) small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--soft);font-size:13px;font-weight:700}
+:is(#cards,#missed) i{font-style:normal;font-size:14px;line-height:1.4;padding:2px 10px;border:1.5px solid #b08d6e;border-radius:7px;background:#f8ecdd;color:var(--main);overflow-wrap:anywhere}
 .empty{padding:32px 20px;text-align:center}
 #more{display:block;margin:16px auto}
 /* 出題 */
@@ -63,17 +63,23 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #stage[data-s=ng]::after{content:"わからない";color:var(--red);left:auto;right:20px}#stage[data-s=wait]::after{content:"先に答えを見てね";color:var(--soft)}
 #stage.sure[data-s=ok]::after{background:var(--blue);color:var(--on)}#stage.sure[data-s=ng]::after{background:var(--red);color:var(--on)}
 #flip.on{transform:rotateX(180deg)}
+/* めくり終わったら立体をやめて平らに置く。回したままだと、iPhoneで中の文字をスクロールできないことがある */
+#flip.still{transition:none}#flip.flat{transform:none;transition:none;transform-style:flat}#flip.flat .face{transform:none}#flip.flat:not(.on) .b,#flip.flat.on .a{visibility:hidden}
+.cont{display:none;position:absolute;left:0;right:0;bottom:0;padding:30px 0 9px 32px;border-radius:0 0 18px 18px;background:linear-gradient(#fffaf300,var(--card) 50%);color:var(--main);font-size:13px;font-style:normal;font-weight:700;text-align:center;pointer-events:none}.cont::after{content:"▼ 下に続きがあります"}.more>.cont{display:block}
+#qmove{display:grid;grid-template-columns:1fr 1fr;gap:12px}#qmove[hidden]{display:none}#qmove button{padding-inline:8px;margin:0}#qfoot{flex-wrap:nowrap}#qfoot .note{flex:1}#turn{flex:none;min-height:38px;padding:2px 12px;font-size:14px}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;padding:18px 24px 18px 56px}
 .face.b{transform:rotateX(180deg)}
-.face p{margin:auto 0;max-height:100%;overflow:auto;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(26px,7vw,46px);line-height:1.4;font-weight:900}
+.fb{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.fb>*{flex:none}
+.face p{margin:auto 0;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;font-size:clamp(26px,7vw,46px);line-height:1.4;font-weight:900}
 .face p.long{font-size:20px;font-weight:700;line-height:1.7}
 .face small{color:var(--soft);font-size:14px;font-weight:700}
 .ans{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ans button{min-height:64px;font-size:18px}.ans button:not(.go){background:var(--card)}
 #ng{color:var(--red);border-color:var(--red)}#ok{color:var(--blue);border-color:var(--blue)}
 #show{grid-column:1/-1}
-#score{font-size:clamp(56px,16vw,96px);font-weight:900;line-height:1.1}
-#missed{padding:0;margin:0;list-style:none}#missed li{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
-#result .paper{padding:26px 22px;margin:18px 0;display:grid;gap:14px}
+#score{font-size:clamp(44px,13vw,72px);font-weight:900;line-height:1.1}
+#rmsg{margin-top:22px;font-size:18px;font-weight:900}#rmsg small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--soft)}
+#result>.paper{padding:16px 22px;margin:16px 0 0;display:grid;gap:4px}
+#result{padding-top:0}#rbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;margin:0 -16px 12px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}#rbar .pill{padding:0 9px;font-size:14px;white-space:nowrap}#rbar .pill::after{inset:-8px -3px}#again{margin-left:auto}#again[hidden]+#redo{margin-left:auto}#rbar #again,#rbar #redo{background:var(--main)}
 /* もぐらの動き */
 .mole{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}.mole g[class]{transform-box:view-box}
 @media(prefers-reduced-motion:no-preference){
@@ -90,7 +96,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .guide{text-align:center}.guide svg{display:block;width:132px;height:124px;margin:0 auto 10px}#fempty[hidden]{display:none}
 .cheer{display:flex;align-items:center;gap:14px}.cheer svg{flex:none;width:112px;height:124px}.cheer>div{min-width:0}.cheer h1{font-size:clamp(24px,6.6vw,38px)}.cheer p{margin-top:6px;font-weight:700;line-height:1.6}
 .pic{display:grid;gap:8px}.pic[hidden]{display:none}.pic>img{max-width:100%;max-height:200px;justify-self:start;border-radius:12px;border:2px solid var(--line,#e3d5c1)}.pic .pick{min-height:40px;padding:4px 14px;border-color:#c9a985;font-size:15px}
-.qimg{display:block;flex:0 1 auto;min-height:0;height:62%;margin:10px 0 0;padding:0;border:0;background:none}.qimg img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}.face.pict p{margin:auto 0;flex:0 1 auto;min-height:1.6em}.face.pict p:empty{display:none}.face.pict p:empty+.qimg{height:88%}
+.qimg{display:block;align-self:center;max-width:100%;margin:10px 0 auto;padding:0;border:0;background:none}.qimg img{display:block;max-width:100%;max-height:min(260px,36vh);object-fit:contain;border-radius:10px}.face.pict p{margin:auto 0 0}.face.pict p:empty{display:none}.face.pict p:empty+.qimg{margin:auto 0}.face.pict p:empty+.qimg img{max-height:min(380px,48vh)}
 .imgbad::after{content:"画像を表示できません";display:block;padding:12px;text-align:center;font-size:14px;color:var(--soft)}.imgbad>img{display:none!important}
 #dzoom[open]{display:block;background:#241a14;overflow:hidden}#dzoom::before,#dzoom::after{display:none}#dzoom .check{position:absolute;top:12px;right:12px;z-index:1;background:var(--card)}#zbox{width:100%;height:100%;overflow:auto;display:grid;cursor:zoom-in}#zbox img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}#zbox.big{display:block;cursor:zoom-out}#zbox.big img{width:250%;height:auto;max-width:none}
 /* ポップアップは、画面いっぱいの透明な dialog の中を、カード（form）が丸ごとスクロールする。
@@ -112,7 +118,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
 .seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-#undo{margin-left:-8px}#quiz{padding-top:10px}
+#quiz{padding-top:10px}
 #folder{padding-top:0}#fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 8px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
 .pill{flex:none;position:relative;height:34px;min-height:0;padding:0 14px;border-radius:9px;font-size:15px;line-height:1.2;border:0;background:#8f6c53;color:var(--on)}.pill::after{content:"";position:absolute;inset:-8px -12px}#fbarname{flex:1;font-size:21px;font-weight:900;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
 #search{flex:1;height:34px;min-height:0;padding:0 10px;border-radius:9px;-webkit-appearance:none;appearance:none}#search::-webkit-search-cancel-button{display:none}
@@ -154,8 +160,8 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-content:center}
 #sync{position:fixed;top:0;left:0;right:0;background:var(--main);color:var(--on);text-align:center;font-size:14px;font-weight:700;padding:6px 16px;z-index:6}
 /* まとめて選ぶ */
-#cards.pick button{--ring:transparent}#cards.pick button::before{left:12px;width:26px;height:26px;margin-top:-13px;box-sizing:border-box;border:2px solid #8f6c53;background:var(--card);box-shadow:none}
-#cards.pick button[aria-pressed=true]{box-shadow:0 0 0 3px var(--main)}#cards.pick button[aria-pressed=true]::before{border-color:var(--main);background:var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/18px no-repeat}
+:is(#cards,#missed).pick button{--ring:transparent}:is(#cards,#missed).pick button::before{left:12px;width:26px;height:26px;margin-top:-13px;box-sizing:border-box;border:2px solid #8f6c53;background:var(--card);box-shadow:none}
+:is(#cards,#missed).pick button[aria-pressed=true]{box-shadow:0 0 0 3px var(--main)}:is(#cards,#missed).pick button[aria-pressed=true]::before{border-color:var(--main);background:var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/18px no-repeat}
 #selbar{position:fixed;inset:auto 0 0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--edge);box-shadow:0 -4px 14px #4a302726}#selbar>div{max-width:928px;margin:auto}#selbar .row{flex-wrap:nowrap;gap:4px 14px}#selbar .txt{padding-inline:4px}#seln{margin-right:auto;font-size:17px;font-weight:900}
 #selact{margin-top:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#selact button{padding:4px 2px;border-color:transparent;font-size:15px;background:#fffaf3;white-space:nowrap}#selact [data-st="0"]{background:var(--red);color:var(--on)}#selact [data-st="1"]{background:var(--blue);color:var(--on)}#selact #seldel{border-color:var(--red);background:none;color:var(--red)}
 body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:not([hidden])) #toast{bottom:140px}
@@ -163,7 +169,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
 @media(max-width:641px){#stats{border-top:1px solid var(--line);padding-top:14px}}   /* カレンダーと縦に並ぶ幅のときだけ */
 #dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
-@media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards .bk{grid-column:1/-1;grid-row:2;padding:8px 0 0;border-left:0;border-top:2px dashed #d9c3aa}}
+@media(max-width:560px){:is(#cards,#missed) button{grid-template-columns:minmax(0,1fr) auto}:is(#cards,#missed) .bk{grid-column:1/-1;grid-row:2;padding:8px 0 0;border-left:0;border-top:2px dashed #d9c3aa}}
 @media(prefers-reduced-motion:reduce){#flip{transition:none}}
 </style>
 </head>
@@ -231,14 +237,15 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="bar"><i id="qbar"></i></div>
   <div id="stage"></div>
   <div class="ans"><button class="go" id="show">答えを見る</button><button id="ng">わからない</button><button id="ok">わかる</button></div>
-  <div class="row"><button class="txt" id="undo">1枚戻る</button><button class="push" id="turn"></button></div>
-  <div class="row"><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span><span class="note touch">答えを見たあとは、右にスワイプで「わかる」、左で「わからない」</span></div>
+  <div id="qmove"><button id="undo">← 前の問題</button><button id="skip">次の問題 →</button></div>
+  <div class="row" id="qfoot"><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span><span class="note touch">答えを見たあとは、右にスワイプで「わかる」、左で「わからない」</span><button id="turn"></button></div>
 </main>
 
 <main id="result" hidden>
+  <div id="rbar"><button class="pill" id="done">← 終わる</button><button class="pill" id="again">間違いだけもう一度</button><button class="pill" id="redo">全部もう一度</button></div>
   <div class="cheer"><svg class="mole" id="rmole" data-mole="C" aria-hidden="true"></svg><div><h1>おつかれさま！</h1><p id="rcheer"></p></div></div>
-  <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rstreak"></p><p id="rmsg"></p><ul id="missed"></ul></div>
-  <div class="row"><button class="go big" id="again">間違えた問題だけもう一度</button><button class="big" id="redo">同じカードでもう一度</button><button class="txt" id="done">終わる</button></div>
+  <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rstreak"></p></div>
+  <p id="rmsg"></p><ul id="missed"></ul>
 </main>
 
 <dialog id="dplay" aria-labelledby="dpt"><form id="pform">
@@ -681,6 +688,15 @@ function begin(ids,dir,f,tags=[],title=''){
   quiz={ids,dir,f,tags,title,from:here()==='quiz'?quiz?.from:here(),i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
   go('quiz');
 }
+let flipT;
+function turnCard(f,on){
+  if(f.classList.contains('on')===on)return;
+  f.classList.add('still');f.classList.remove('flat');void f.offsetWidth;f.classList.remove('still');f.classList.toggle('on',on);
+  clearTimeout(flipT);flipT=setTimeout(()=>f.classList.add('flat'),calm.matches?0:370);
+}
+// 文字が入りきらないときだけ、続きがあることを下に出す
+function contHint(){for(const b of document.querySelectorAll('#stage .fb'))b.parentElement.classList.toggle('more',b.scrollHeight-b.clientHeight-b.scrollTop>8)}
+for(const t of['scroll','load'])$('stage').addEventListener(t,contHint,true);addEventListener('resize',contHint);document.fonts?.ready.then(contHint);
 function drawQuiz(){
   while(quiz.i<quiz.ids.length&&!find(quiz.ids[quiz.i])){quiz.ids.splice(quiz.i,1);quiz.rev.splice(quiz.i,1)}
   if(quiz.i>=quiz.ids.length)return render();
@@ -689,15 +705,15 @@ function drawQuiz(){
   $('qname').textContent=quiz.title||(quiz.tags?.length?(quiz.f==='all'?'':fname(quiz.f)+'　')+quiz.tags.map(t=>'#'+t).join(' '):fname(quiz.f));
   $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
   $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
-  $('undo').disabled=!quiz.log.length;
+  $('undo').disabled=!quiz.log.length;$('qmove').hidden=!!(quiz.day||quiz.parent);$('skip').textContent=quiz.i===quiz.ids.length-1?'結果を見る →':'次の問題 →';
   $('turn').textContent='向き：'+OPT.dir.find(([v])=>v===quiz.dir)[1];
   const k=JSON.stringify([quiz.i,a,b,la,pic]);
   if($('stage')._k!==k){
     $('stage')._k=k;
-    const face=(cls,t,l)=>{const im=pic&&(cls==='a')===!!rev;return`<div class="face paper ringed ${cls}${im?' pict':''}"><small>${esc(l)}</small><p class="${t.length>40||t.split('\n').length>4||im?'long':''}">${esc(t)}</p>${im?`<button type="button" class="qimg" aria-label="画像を大きく表示"><img src="${blob(pic)}" alt="" draggable="false"></button>`:''}</div>`};
-    $('stage').innerHTML=`<div id="flip" class="${quiz.flip?'on':''}">${face('a',a,la)}${face('b',b,lb)}</div>`;
+    const face=(cls,t,l)=>{const im=pic&&(cls==='a')===!!rev;return`<div class="face paper ringed ${cls}${im?' pict':''}"><small>${esc(l)}</small><div class="fb"><p class="${t.length>40||t.split('\n').length>4||im?'long':''}">${esc(t)}</p>${im?`<button type="button" class="qimg" aria-label="画像を大きく表示"><img src="${blob(pic)}" alt="" draggable="false"></button>`:''}</div><i class="cont" aria-hidden="true"></i></div>`};
+    $('stage').innerHTML=`<div id="flip" class="flat${quiz.flip?' on':''}">${face('a',a,la)}${face('b',b,lb)}</div>`;
   }
-  $('flip').classList.toggle('on',quiz.flip);
+  turnCard($('flip'),quiz.flip);contHint();
   $('flip').children[0].ariaHidden=quiz.flip;$('flip').children[1].ariaHidden=!quiz.flip;
   $('show').hidden=quiz.flip;$('ng').hidden=$('ok').hidden=!quiz.flip;
 }
@@ -718,23 +734,29 @@ function answer(ok){
   logDay(day,1,ok?1:0,key);
   if(sub)mark(id,sid,ok?1:0,next);
   else write(id,'patch',{...(ok?{ok:o+1,last:1}:{ng:ng+1,last:0}),...next});
-  if(quiz.day)leave();else render();
+  if(quiz.day||quiz.parent)leave();else render();
 }
+// 答えずに次へ進む。記録には残さない
+function skip(){quiz.log.push({id:quiz.ids[quiz.i],skip:true});quiz.i++;quiz.flip=false;render()}
 function undo(){
   const l=quiz.log.pop();if(!l)return;
+  if(l.skip){quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;return render()}
   if(l.day)logDay(l.day,-1,l.hit?-1:0,l.id);
   const x=find(l.id);if(x?.sub)mark(x.id,x.sid,l.prev.last,l.plan);else if(x)write(x.id,'patch',{...l.prev,...l.plan});
   quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;render();
 }
-const missedIds=()=>quiz.log.filter(l=>!l.hit&&find(l.id)).map(l=>l.id);
+const missedIds=()=>quiz.log.filter(l=>!l.skip&&!l.hit&&find(l.id)).map(l=>l.id);
 function drawResult(){
-  const n=quiz.log.length,hit=quiz.log.filter(l=>l.hit).length,m=missedIds();
-  $('score').textContent=hit;$('scoreof').textContent=`/ ${n}問 わかった`;
-  const st=streaks().now;$('rstreak').textContent=st>1?`${st}日連続で勉強中！`:'今日の勉強をカレンダーに記録しました';
-  $('rmsg').textContent=hit===n?'全部わかりました！':'わからなかった問題';
-  $('missed').innerHTML=m.map(find).map(({c,sub})=>sub?`<li><b>${esc(c.front)}：${esc(sub.q)}</b>\n${esc(sub.a)}</li>`:`<li><b>${esc(c.front)}</b>\n${esc(c.back)}</li>`).join('');
+  const log=quiz.log.filter(l=>!l.skip),n=log.length,hit=log.filter(l=>l.hit).length,m=missedIds(),skip=quiz.log.length-n;
+  $('score').textContent=hit;$('scoreof').textContent=`/ ${n}問 わかった`+(skip?`（とばした ${skip}問）`:'');
+  const st=streaks().now;$('rstreak').textContent=!n?'今回は、答えた問題がありません':st>1?`${st}日連続で勉強中！`:'今日の勉強をカレンダーに記録しました';
+  $('rmsg').innerHTML=!n?'':hit===n?'全部わかりました！':'わからなかった問題<small>タップすると、もう一度解けます</small>';
+  // バッジは今の状態。ここから解き直して わかる になると「おぼえた」に変わる
+  $('missed').innerHTML=m.map(k=>{
+    const{c,sub}=find(k),ok=(sub||c).last===1,a=sub?sub.a:c.back;
+    return`<li><button type="button" class="paper ringed" data-k="${esc(k)}"><b>${esc(sub?sub.q:c.front)}</b><span class="bk${a?'':' no'}">${esc(a)||(sub?'答えなし':c.img?'画像':'説明なし')}</span><span class="st ${ok?'ok':'ng'}">${ok?'おぼえた':'苦手'}</span>${sub?`<small>「${esc(c.front)}」の追加問題</small>`:c.img?'<small>画像あり</small>':''}</button></li>`}).join('');
   $('again').hidden=!m.length;
-  const[mole,msg]=hit>=n*.8?['C','すばらしい！しっかり掘れたね']:hit>=n*.5?['A','いい感じ！もう少しだよ']:['B','もう一回、掘ってみよう！'];
+  const[mole,msg]=!n?['A','また勉強しようね']:hit>=n*.8?['C','すばらしい！しっかり掘れたね']:hit>=n*.5?['A','いい感じ！もう少しだよ']:['B','もう一回、掘ってみよう！'];
   $('rmole').dataset.mole=mole;drawMoles();$('rcheer').textContent=msg;
 }
 
@@ -1094,7 +1116,12 @@ submit('rform',()=>{if(!loaded)return;const b=loaded,m=new FormData($('rform')).
 
 on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
 submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();if(o.sub!=='0')ids=ids.flatMap(expand);begin(ids,o.dir,playF,[...playT])});
-const leave=()=>up(quiz.from??(quiz.f==='all'?'':'f-'+quiz.f));
+const leave=()=>{
+  if(quiz.parent){const y=quiz.y;quiz=quiz.parent;render();return scrollTo(0,y)}
+  up(quiz.from??(quiz.f==='all'?'':'f-'+quiz.f));
+};
+on('missed','click',e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||!find(k))return;quiz={ids:[k],dir:'fb',f:quiz.f,tags:[],title:'もう一度',from:quiz.from,i:0,flip:false,log:[],rev:[false],parent:quiz,y:scrollY};render()});
+on('skip','click',skip);
 on('quit','click',leave);on('done','click',leave);
 on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);on('turn','click',turn);
 on('again','click',()=>begin(mixCards(missedIds()),quiz.dir,quiz.f,quiz.tags,quiz.title));
