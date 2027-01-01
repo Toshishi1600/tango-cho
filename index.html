@@ -111,7 +111,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #allrow{margin:26px 0 0}#fempty{margin-top:8px}
 #stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
-#dinfo{font-size:14px;flex:1}.drow{flex-wrap:nowrap}.drow .txt{flex:none}.month .drow{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}.month #dinfo{font-size:16px}
+#dinfo{font-size:14px}.month #dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:16px}
 .dmsg{font-size:21px;font-weight:900;line-height:1.4}#dbody{display:grid;gap:12px}#dbody .sum{margin:0;font-size:14px}#dbody h3{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:16px;font-weight:900}#dbody h3 i{width:12px;height:12px;border-radius:50%;background:var(--blue)}#dbody h3 i.ng{background:var(--red)}
 #dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody li button{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;position:relative;width:100%;padding:8px 24px 8px 0;border:0;border-radius:0;text-align:left;font-weight:500}#dbody li button::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #8f6c53;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}#dbody li button span{font-size:15px}#dbody li button small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
@@ -151,7 +151,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
         <div class="row mon" id="cmon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
         <div class="grid" id="days"></div>
       </div>
-      <div><dl id="stats"></dl><div class="row drow"><p id="dinfo" role="status"></p><button class="txt push" id="dmore" hidden>くわしく</button></div></div>
+      <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
     </div>
   </section>
   <div class="fhead"><h2>フォルダ</h2><form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダ名" maxlength="60" autocomplete="off" required><button class="go">作る</button></form></div>
@@ -446,7 +446,7 @@ function drawCal(){
   $('stats').innerHTML=[['連続学習',s.now,'日'],['いちばん長い連続',s.best,'日'],[`${mo+1}月に勉強した日`,cnt,'日']].map(([t,n,u])=>`<div><dt>${t}</dt><dd><b>${n}</b> ${u}</dd></div>`).join('');
   const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number);
   const name=id===today?'今日':`${dm}月${dd}日`;
-  $('dinfo').textContent=d?.n?`${name}は${dayMsg(d)}`:name+(id===today?'はまだ勉強していません':'の記録はありません');$('dmore').hidden=!d?.n;
+  $('dinfo').textContent=d?.n?`${name}は${dayMsg(d)}`:name+(id===today?'はまだ勉強していません':'の記録はありません');
 }
 
 /* ---------- 画面 ---------- */
@@ -709,7 +709,6 @@ on('cal','pointerup',e=>{
 });
 on('cal','pointercancel',()=>{if(cd?.on)slide('',180);cd=null});
 on('days','click',e=>{if(cswiped){cswiped=false;return}const b=e.target.closest('[data-d]');if(b){picked=b.dataset.d;drawCal();openDay(picked)}});
-on('dmore','click',()=>openDay(picked||dayId(new Date())));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
