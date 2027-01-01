@@ -40,7 +40,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 /* タグと並び順は同じ段。タグが多いときは折り返し、並び順は最後の段の右端 */
-#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#selbtn{min-height:36px;padding:2px 12px;border-radius:9px;font-size:15px}#tagf button{min-height:36px;padding:2px 12px}
+#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#selbtn{flex:none;width:62px;min-height:36px;padding:2px 0;border-radius:9px;font-size:15px}#tagf button{min-height:36px;padding:2px 12px}
 #sortrow{display:flex;align-items:center;gap:10px;margin-left:auto}#ccount{font-size:14px;font-weight:700}#ccount:empty{display:none}#sort{width:auto;height:36px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
 #cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
@@ -107,6 +107,8 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
 #tags{margin-top:36px}#tags .chips{margin-top:14px}
 #otag{max-height:160px;overflow-y:auto}
+#today{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px}#today>div{flex:1;min-width:0}#today .go{flex:none}.thead{display:flex;align-items:center;gap:10px}.thead h2{flex:none}#tfrom{flex:0 1 auto;min-width:0;width:auto;max-width:190px;height:34px;min-height:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700;text-overflow:ellipsis}#tmsg{font-size:14px;font-weight:700}#tmsg b{margin-right:2px;font-size:26px;font-weight:900;line-height:1.2}
+.exam{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-size:14px;font-weight:700;line-height:1.5}.exam b{margin:0 2px;font-size:19px;font-weight:900}.exam>span{color:var(--soft)}#fexam{margin-top:10px}#fexam:empty{display:none}#fdate{-webkit-appearance:none;appearance:none;text-align:left}#fdate::-webkit-date-and-time-value{text-align:left}
 #cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #allrow{margin:26px 0 0}#fempty{margin-top:8px}
@@ -145,6 +147,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 <main id="home" hidden>
   <p id="note" class="paper" hidden></p>
   <h1>ふかぼり単語帳</h1>
+  <section id="today" class="paper" hidden><div><div class="thead"><h2>今日の復習</h2><select id="tfrom" aria-label="復習するフォルダ"></select></div><p id="tmsg"></p></div><button class="go" id="trev">始める</button></section>
   <section id="cal" class="paper">
     <div class="row chead"><h2 id="ctitle"></h2><button class="txt push" id="calmore"></button></div>
     <div class="cbody">
@@ -177,6 +180,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div id="fbar"><button class="pill" id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグ" autocomplete="off" enterkeyhint="search" hidden><button class="pill" id="sopen"></button></div>
   <h1 id="fhead"><button id="fedit"><span id="ftitle"></span><svg viewBox="0 0 24 24" role="img" aria-label="編集"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19zM14 6l4 4"/></svg></button></h1>
   <div id="fstat"></div>
+  <p id="fexam"></p>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div id="lhead"><div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
   <div id="sortrow"><span id="ccount"></span><button id="selbtn">選ぶ</button><select id="sort" aria-label="並び順">
@@ -240,6 +244,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 <dialog id="dfolder" aria-labelledby="dft"><form id="fform">
   <div class="row ehead"><div><h2 id="dft">フォルダを編集</h2><p class="note" id="fsaved" role="status"></p></div><button type="button" class="check push" id="fcancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>名前<input id="frename" maxlength="60" autocomplete="off"></label>
+  <label>試験日（なくてもOK）<input id="fdate" type="date"></label>
   <div class="row"><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
 </form></dialog>
 
@@ -316,7 +321,8 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
    と {type:'day',n,hit,log}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
    log は答えた順の ['カードid 1', 'カードid/追加問題id 0', …]。途中から付けた項目なので、古い日には無い
    subs は追加問題 [{id,q,a,last}]。カードのすぐ後に続けて出す
-   last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
+   last は直前の答え（1 わかる / 0 わからない / null まだ出していない）
+   カードの due は次に復習する日 '2026-01-31'、lv は復習の段階（STEP の位置）。フォルダの exam は試験日 */
 const KEY='tango-cho';
 let items=new Map(),server=new Map(),col=null,ready=false,hold=false,later=0;
 const pending=new Map(),busy=new Map();   // id → {op:'set'|'patch'|'del',data}
@@ -390,6 +396,38 @@ const list=t=>[...items].filter(([,v])=>v.type===t).map(([id,v])=>({...v,id})).s
 const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
 const fname=f=>f==='all'?'すべてのカード':items.get(f)?.name||'';
 const addCard=(folder,front,back,tags,i=0,subs=[])=>write(newId(),'set',{type:'card',folder,front,back,tags,...(subs.length?{subs}:{}),at:Date.now()+i/1000,ok:0,ng:0,last:null});
+
+/* ---------- 復習の予定 ----------
+   わかるたびに間をあけ、わからなければ翌日に戻す。追加問題もカード全体で1つの予定にまとめる */
+const STEP=[1,3,7,14,30,60];
+const ymd=(n=0)=>{const d=new Date();return dayId(new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)).slice(2)};
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v));
+const jpMD=v=>{const[,m,d]=v.split('-').map(Number);return`${m}月${d}日`};
+// 予定がまだ無い、答えたことのあるカードは、今日の復習に入れる
+const dueOf=c=>c.due||([c.last,...subsOf(c).map(x=>x.last)].some(x=>x!=null)?ymd():null);
+function sched(c,ok,sub){
+  if(!ok)return{due:ymd(1),lv:0};
+  const due=dueOf(c);
+  if(sub||due&&due>ymd())return{};   // 予定より前に解き直しても、先へは進めない
+  const lv=Math.min((c.lv||0)+1,STEP.length-1);return{due:ymd(STEP[lv]),lv};
+}
+const plan=c=>({due:c.due??null,lv:c.lv??null});
+// 復習するフォルダ。選んだ場所は端末ごとに覚える
+const revFrom=()=>{const f=ls.get(KEY+'-rev');return typeof f==='string'&&items.get(f)?.type==='folder'?f:'all'};
+const dueList=f=>cardsIn(f).map(c=>[dueOf(c),c.id]).filter(x=>x[0]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+function drawToday(){
+  const f=revFrom(),l=dueList(f).map(x=>x[0]),n=l.filter(d=>d<=ymd()).length,next=l[n],fs=list('folder');
+  $('today').hidden=!dueList('all').length;$('trev').hidden=!n;$('tfrom').hidden=fs.length<2;
+  $('tfrom').innerHTML=[{id:'all',name:'すべて'},...fs].map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('tfrom').value=f;
+  $('tmsg').innerHTML=n?`<b>${n}</b>枚`:next?`今日の分はおわり！次は${jpMD(next)}に${l.filter(d=>d===next).length}枚`:'復習するカードはまだありません';
+}
+// 試験日までの日数と、1日に何枚おぼえれば間に合うか
+function examLine(f,cs){
+  const e=items.get(f)?.exam;if(!isDate(e)||e<ymd())return'';
+  const days=Math.round((Date.parse(e)-Date.parse(ymd()))/864e5),rest=cs.filter(c=>state(c)!==1).length;
+  if(!days)return'<span class="exam">今日が試験！がんばって！</span>';
+  return`<span class="exam"><strong>試験まであと<b>${days}</b>日</strong>${!cs.length?'':`<span>${rest?`1日${Math.ceil(rest/days)}枚おぼえれば間に合う`:'全部おぼえた！'}</span>`}</span>`;
+}
 
 /* ---------- 学習の記録 ---------- */
 const dayId=d=>`d-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -494,12 +532,12 @@ function mix(cs,head){
 function drawHome(){
   const cs=list('card'),fs=list('folder');
   $('fempty').hidden=!!fs.length;$('allrow').hidden=!cs.length;
-  drawCal();
+  drawToday();drawCal();
   const tg=tally(cs);$('tags').hidden=!tg.length;chips('taglist',tg);
   const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
   $('folders').innerHTML=fs.map(f=>{
     const c=cs.filter(c=>c.folder===f.id);
-    return`<li><button class="paper ringed" data-f="${esc(f.id)}"><span class="fh"><b>${esc(f.name)}</b>${c.length?`<span>${c.length}</span>`:''}</span>${c.length?mix(c,''):'<span class="note">まだカードがありません</span>'}</button></li>`}).join('');
+    return`<li><button class="paper ringed" data-f="${esc(f.id)}"><span class="fh"><b>${esc(f.name)}</b>${c.length?`<span>${c.length}</span>`:''}</span>${c.length?mix(c,''):'<span class="note">まだカードがありません</span>'}${examLine(f.id,c)}</button></li>`}).join('');
 }
 function options(sel,cur){
   const h=list('folder').map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
@@ -536,7 +574,7 @@ const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶヽヾ]/g,c=>St
 const has=(c,words)=>{const t=norm([c.front,c.back,hash(c),...subsOf(c).flatMap(x=>[x.q,x.a])].join('\n'));return words.every(w=>t.includes(w))};
 function drawSel(){
   const n=sel?.size||0;
-  $('selbar').hidden=!sel;$('cards').classList.toggle('pick',!!sel);$('selbtn').style.visibility=sel?'hidden':'';
+  $('selbar').hidden=!sel;$('cards').classList.toggle('pick',!!sel);$('selbtn').textContent=sel?'やめる':'選ぶ';$('selbtn').classList.toggle('go',!!sel);
   for(const b of document.querySelectorAll('#cards [data-c]'))if(sel)b.ariaPressed=sel.has(b.dataset.c);else b.removeAttribute('aria-pressed');
   if(!sel)return;
   $('seln').textContent=n?`${n}枚を選択中`:'カードをタップして選ぶ';
@@ -551,6 +589,7 @@ function drawFolder(f){
   $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').innerHTML=all.length?mix(all,`<span class="all">トータル<b>${all.length}</b></span>`):'';
+  $('fexam').innerHTML=examLine(f,all);
   $('play').disabled=!all.length;
   $('fedit').disabled=f==='all';
   $('sopen').hidden=!all.length&&$('search').hidden;
@@ -587,9 +626,9 @@ function mixCards(keys){
   for(const k of keys){const id=k.split('/')[0];if(!g.has(id))g.set(id,[]);g.get(id).push(k)}
   return shuffle([...g.values()]).flat();
 }
-const mark=(id,sid,last)=>write(id,'patch',{subs:subsOf(items.get(id)).map(x=>x.id===sid?{...x,last}:x)});
-function begin(ids,dir,f,tags=[]){
-  quiz={ids,dir,f,tags,from:here()==='quiz'?quiz?.from:here(),i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
+const mark=(id,sid,last,more)=>write(id,'patch',{subs:subsOf(items.get(id)).map(x=>x.id===sid?{...x,last}:x),...more});
+function begin(ids,dir,f,tags=[],title=''){
+  quiz={ids,dir,f,tags,title,from:here()==='quiz'?quiz?.from:here(),i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
   go('quiz');
 }
 function drawQuiz(){
@@ -597,7 +636,7 @@ function drawQuiz(){
   if(quiz.i>=quiz.ids.length)return render();
   const{c,sub}=find(quiz.ids[quiz.i]),rev=quiz.rev[quiz.i],back=c.back||'（説明なし）';
   const[a,b,la,lb]=sub?[sub.q,sub.a||'（答えなし）',`「${c.front}」の追加問題`,`「${c.front}」の追加問題の答え`]:rev?[back,c.front,'裏（説明）','表（単語）']:[c.front,back,'表（単語）','裏（説明）'];
-  $('qname').textContent=quiz.tags?.length?(quiz.f==='all'?'':fname(quiz.f)+'　')+quiz.tags.map(t=>'#'+t).join(' '):fname(quiz.f);
+  $('qname').textContent=quiz.title||(quiz.tags?.length?(quiz.f==='all'?'':fname(quiz.f)+'　')+quiz.tags.map(t=>'#'+t).join(' '):fname(quiz.f));
   $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
   $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
   $('undo').disabled=!quiz.log.length;
@@ -622,19 +661,19 @@ function turn(){
 const flip=()=>{quiz.flip=!quiz.flip;drawQuiz()};
 function answer(ok){
   if(!quiz.flip)return;
-  const key=quiz.ids[quiz.i],{id,sid,sub,c:{ok:o=0,ng=0,last=null}}=find(key);
+  const key=quiz.ids[quiz.i],{id,sid,sub,c}=find(key),{ok:o=0,ng=0,last=null}=c,next=sched(c,ok,sub);
   const day=dayId(new Date());
-  quiz.log.push({id:key,day,hit:ok,prev:sub?{last:sub.last}:{ok:o,ng,last}});
+  quiz.log.push({id:key,day,hit:ok,prev:sub?{last:sub.last}:{ok:o,ng,last},plan:plan(c)});
   quiz.i++;quiz.flip=false;
   logDay(day,1,ok?1:0,key);
-  if(sub)mark(id,sid,ok?1:0);
-  else write(id,'patch',ok?{ok:o+1,last:1}:{ng:ng+1,last:0});
+  if(sub)mark(id,sid,ok?1:0,next);
+  else write(id,'patch',{...(ok?{ok:o+1,last:1}:{ng:ng+1,last:0}),...next});
   if(quiz.day)leave();else render();
 }
 function undo(){
   const l=quiz.log.pop();if(!l)return;
   if(l.day)logDay(l.day,-1,l.hit?-1:0,l.id);
-  const x=find(l.id);if(x?.sub)mark(x.id,x.sid,l.prev.last);else if(x)write(x.id,'patch',l.prev);
+  const x=find(l.id);if(x?.sub)mark(x.id,x.sid,l.prev.last,l.plan);else if(x)write(x.id,'patch',{...l.prev,...l.plan});
   quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;render();
 }
 const missedIds=()=>quiz.log.filter(l=>!l.hit&&find(l.id)).map(l=>l.id);
@@ -772,8 +811,14 @@ on('search','input',()=>{shown=100;render();$('cards').scrollIntoView()});   // 
 on('search','keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')$('search').blur();else if(e.key==='Escape'){showSearch(false);render();$('sopen').focus()}});
 on('sort','change',()=>{ls.set(KEY+'-sort',$('sort').value);shown=100;render()});
 on('more','click',()=>{shown+=100;render()});
+// 1回に出すのは古い予定から30枚まで。残りは続けてもう一度始められる
+on('trev','click',()=>{
+  const f=revFrom(),l=dueList(f).filter(x=>x[0]<=ymd()).slice(0,30);
+  if(l.length)begin(shuffle(l.map(x=>x[1])).flatMap(expand),opts().dir,f,[],'今日の復習');
+});
+on('tfrom','change',()=>{ls.set(KEY+'-rev',$('tfrom').value);drawToday()});
 const endSel=()=>{sel=null;drawSel()};
-on('selbtn','click',()=>{sel=new Set();drawSel()});
+on('selbtn','click',()=>{sel=sel?null:new Set();drawSel()});
 on('selend','click',endSel);
 on('selall','click',()=>{sel=new Set(sel.size===found.length?[]:found);drawSel()});
 on('selact','click',e=>{
@@ -782,9 +827,9 @@ on('selact','click',e=>{
   // 追加問題もふくめて、カード全体をその状態にそろえる
   const v=b.dataset.st===''?null:+b.dataset.st,n=sel.size,old=[...sel].map(id=>items.get(id)&&[id,items.get(id)]).filter(x=>x&&state(x[1])!==v);
   const put=f=>batch(()=>{for(const[id,c]of old)if(items.has(id))write(id,'patch',f(c))});
-  put(c=>({last:v,...(subsOf(c).length?{subs:subsOf(c).map(x=>({...x,last:v}))}:{})}));
+  put(c=>({last:v,...(v===null?{due:null,lv:null}:v?{due:ymd(STEP[1]),lv:1}:{due:ymd(),lv:0}),...(subsOf(c).length?{subs:subsOf(c).map(x=>({...x,last:v}))}:{})}));
   sel=null;render();
-  toast(`${n}枚を「${b.textContent}」にしました`,'元に戻す',()=>{put(c=>({last:c.last??null,...(subsOf(c).length?{subs:subsOf(c)}:{})}));render()},15000);
+  toast(`${n}枚を「${b.textContent}」にしました`,'元に戻す',()=>{put(c=>({last:c.last??null,...plan(c),...(subsOf(c).length?{subs:subsOf(c)}:{})}));render()},15000);
 });
 submit('sdform',()=>{const ids=[...sel||[]];$('dseldel').close();sel=null;if(ids.length)removeAll(ids,`${ids.length}枚を削除しました`,15000);render()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!document.querySelector('dialog[open]')&&e.target.id!=='search')endSel()});
@@ -798,7 +843,8 @@ on('cards','click',e=>{
 const HINT='自動で保存されます';
 const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(a[k])));
 const fields=c=>({front:c.front,back:c.back,tags:tagsOf(c),subs:subsOf(c),folder:c.folder});
-let orig=null,fEdit=null,fOrig='';
+let orig=null,fEdit=null,fOrig=null;
+const ffields=f=>({name:f.name,exam:f.exam||''});
 function saveEdit(){
   const c=items.get(editing);if(!c)return;
   const front=$('efront').value.trim();
@@ -815,25 +861,26 @@ function endEdit(){
 }
 function saveFolder(){
   const f=items.get(fEdit),name=$('frename').value.trim();if(!f)return;
-  if(name&&name!==f.name){write(fEdit,'patch',{name});render()}
-  $('fsaved').textContent=!name?'名前が空なので、元の名前のままです':name!==fOrig?'保存しました':HINT;
+  const d=diff(ffields(f),{name:name||f.name,exam:$('fdate').value});
+  if(Object.keys(d).length){write(fEdit,'patch',d);render()}
+  $('fsaved').textContent=!name?'名前が空なので、元の名前のままです':Object.keys(diff(fOrig,ffields(items.get(fEdit)))).length?'保存しました':HINT;
 }
 function endFolder(){
   if(!fEdit)return;
   saveFolder();
   const id=fEdit,o=fOrig;fEdit=null;
-  if(items.has(id)&&items.get(id).name!==o)toast('保存しました','元に戻す',()=>{if(items.has(id))write(id,'patch',{name:o});render()});
+  if(items.has(id)&&Object.keys(diff(o,ffields(items.get(id)))).length)toast('保存しました','元に戻す',()=>{if(items.has(id))write(id,'patch',o);render()});
 }
 // ✕：自動保存した分も含めて、開いたときの内容に戻して閉じる
 function revert(id,o,dlg){
-  const cur=items.get(id),now=cur&&(cur.type==='card'?fields(cur):{name:cur.name});
+  const cur=items.get(id),now=cur&&(cur.type==='card'?fields(cur):ffields(cur));
   $(dlg).close();
   if(!now||!Object.keys(diff(o,now)).length)return;
   write(id,'patch',o);render();
   toast('変更をやめました','やっぱり保存',()=>{if(items.has(id))write(id,'patch',now);render()});
 }
 on('ecancel','click',()=>{saveEdit();const id=editing;editing=null;revert(id,orig,'dcard')});
-on('fcancel','click',()=>{saveFolder();const id=fEdit;fEdit=null;revert(id,{name:fOrig},'dfolder')});
+on('fcancel','click',()=>{saveFolder();const id=fEdit;fEdit=null;revert(id,fOrig,'dfolder')});
 const flush=()=>{if(editing)saveEdit();if(fEdit)saveFolder()};
 on('eform','change',saveEdit);on('dcard','close',endEdit);
 // 記録のカードを押すと、その1枚だけ出題する。答えるか、やめると、記録の画面に戻る
@@ -842,7 +889,7 @@ submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').cl
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
-on('fedit','click',()=>{fEdit=route().f;$('frename').value=fOrig=fname(fEdit);$('fsaved').textContent=HINT;popup('dfolder')});
+on('fedit','click',()=>{fEdit=route().f;fOrig=ffields(items.get(fEdit));$('frename').value=fOrig.name;$('fdate').value=fOrig.exam;$('fsaved').textContent=HINT;popup('dfolder')});
 submit('fform',()=>{endFolder();$('dfolder').close()});
 on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
 
@@ -864,9 +911,9 @@ function clean(id,v){
   if(!okId(id)||!v||typeof v!=='object')return null;
   const log=logOf(v).filter(x=>/^[A-Za-z0-9-]{1,80}(\/[A-Za-z0-9-]{1,80})? [01]$/.test(x)).slice(0,500);
   if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit),...(log.length?{log}:{})}:null;
-  if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at)};
+  if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at),...(isDate(v.exam)?{exam:v.exam}:{})};
   const subs=(Array.isArray(v.subs)?v.subs:[]).filter(x=>x&&okId(x.id)&&str(x.q,500)).slice(0,20).map(x=>({id:x.id,q:str(x.q,500),a:str(x.a,5000),last:x.last===1||x.last===0?x.last:null}));
-  if(v.type==='card'&&str(v.front,500))return{...(subs.length?{subs}:{}),type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
+  if(v.type==='card'&&str(v.front,500))return{...(subs.length?{subs}:{}),...(isDate(v.due)?{due:v.due,lv:Math.min(num(v.lv),STEP.length-1)}:{}),type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
   return null;
 }
 const same=(id,a,b)=>JSON.stringify(clean(id,a))===JSON.stringify(clean(id,b));
@@ -923,8 +970,8 @@ submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.m
 const leave=()=>up(quiz.from??(quiz.f==='all'?'':'f-'+quiz.f));
 on('quit','click',leave);on('done','click',leave);
 on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);on('turn','click',turn);
-on('again','click',()=>begin(mixCards(missedIds()),quiz.dir,quiz.f,quiz.tags));
-on('redo','click',()=>begin(mixCards(quiz.ids.filter(find)),quiz.dir,quiz.f,quiz.tags));
+on('again','click',()=>begin(mixCards(missedIds()),quiz.dir,quiz.f,quiz.tags,quiz.title));
+on('redo','click',()=>begin(mixCards(quiz.ids.filter(find)),quiz.dir,quiz.f,quiz.tags,quiz.title));
 /* スワイプ：カードが指についてきて、十分動かして離すと答えになる。足りなければ元の位置に戻る */
 let drag=null,swiped=false;
 const stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)');
