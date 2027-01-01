@@ -74,6 +74,25 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #score{font-size:clamp(56px,16vw,96px);font-weight:900;line-height:1.1}
 #missed{padding:0;margin:0;list-style:none}#missed li{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 #result .paper{padding:26px 22px;margin:18px 0;display:grid;gap:14px}
+/* もぐらの動き */
+.mole{overflow:visible;cursor:pointer;-webkit-tap-highlight-color:transparent}.mole g[class]{transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){
+.mEye{transform-origin:100px 88px;animation:mEye 4.2s infinite}.mPop{animation:mPop 3.6s ease-in-out infinite}.mBook{animation:mBook 3.6s ease-in-out infinite}
+.mDig{transform-origin:150px 150px;animation:mDig 1.5s ease-in-out infinite}.mBob{transform-origin:100px 184px;animation:mBob 1.5s ease-in-out infinite}.mWave{transform-origin:60px 150px;animation:mWave 1.5s ease-in-out infinite}
+.mTas{transform-origin:100px 36px;animation:mTas 2.2s ease-in-out infinite}.mPoint{transform-origin:146px 166px;animation:mPoint 1.1s ease-in-out infinite alternate}.mTilt{transform-origin:100px 180px;animation:mTilt 5s ease-in-out infinite}
+.mole.hop{animation:mHop .55s ease-out}
+}
+@keyframes mEye{0%,93%,100%{transform:none}96.5%{transform:scaleY(.22)}}@keyframes mPop{0%,100%{transform:translateY(5px)}50%{transform:translateY(-5px)}}@keyframes mBook{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@keyframes mDig{0%,100%{transform:none}45%{transform:translateY(-12px) rotate(-7deg)}65%{transform:translateY(5px) rotate(2deg)}}@keyframes mBob{0%,100%{transform:none}45%{transform:scaleY(1.025)}65%{transform:scaleY(.975)}}@keyframes mWave{0%,100%{transform:none}50%{transform:rotate(-9deg)}}
+@keyframes mTas{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}@keyframes mPoint{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}@keyframes mTilt{0%,55%,100%{transform:none}65%,75%{transform:rotate(-8deg)}85%,92%{transform:rotate(7deg)}}
+@keyframes mHop{0%,100%{transform:none}35%{transform:translateY(-16%) scale(1.04)}70%{transform:translateY(2%) scale(1.04,.95)}}
+.logo{display:flex;align-items:center;gap:10px}.logo svg{flex:none;width:1.35em;height:1.45em}
+.guide{text-align:center}.guide svg{display:block;width:132px;height:124px;margin:0 auto 10px}#fempty[hidden]{display:none}
+.cheer{display:flex;align-items:center;gap:14px}.cheer svg{flex:none;width:112px;height:124px}.cheer>div{min-width:0}.cheer h1{font-size:clamp(24px,6.6vw,38px)}.cheer p{margin-top:6px;font-weight:700;line-height:1.6}
+.pic{display:grid;gap:8px}.pic[hidden]{display:none}.pic>img{max-width:100%;max-height:200px;justify-self:start;border-radius:12px;border:2px solid var(--line,#e3d5c1)}.pic .pick{min-height:40px;padding:4px 14px;border-color:#c9a985;font-size:15px}
+.qimg{display:block;flex:0 1 auto;min-height:0;height:62%;margin:10px 0 0;padding:0;border:0;background:none}.qimg img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}.face.pict p{margin:auto 0;flex:0 1 auto;min-height:1.6em}.face.pict p:empty{display:none}.face.pict p:empty+.qimg{height:88%}
+.imgbad::after{content:"画像を表示できません";display:block;padding:12px;text-align:center;font-size:14px;color:var(--soft)}.imgbad>img{display:none!important}
+#dzoom[open]{display:block;background:#241a14;overflow:hidden}#dzoom::before,#dzoom::after{display:none}#dzoom .check{position:absolute;top:12px;right:12px;z-index:1;background:var(--card)}#zbox{width:100%;height:100%;overflow:auto;display:grid;cursor:zoom-in}#zbox img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}#zbox.big{display:block;cursor:zoom-out}#zbox.big img{width:250%;height:auto;max-width:none}
 /* ポップアップは、画面いっぱいの透明な dialog の中を、カード（form）が丸ごとスクロールする。
    途中では切れ目を見せず、いちばん下まで行くとカードの下の端が見える */
 dialog{border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:none;color:var(--ink);overflow:auto;overscroll-behavior:contain}
@@ -149,11 +168,18 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 </style>
 </head>
 <body>
-<main id="loading"><h1>ふかぼり単語帳</h1><p id="loadmsg" style="margin-top:16px">読み込み中…</p></main>
+<!-- もぐら：A 本よみ、B 発掘、C はかせ、D まんまる。出題中は気が散るので出さない -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="moleA" viewBox="10 24 180 160"><g class="mPop"><path d="M44 172V96q0 -56 56 -56t56 56v76z" fill="#8a6650" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ec9f90" opacity=".55"><ellipse cx="58" cy="112" rx="8" ry="5"/><ellipse cx="142" cy="112" rx="8" ry="5"/></g><ellipse cx="100" cy="116" rx="25" ry="17" fill="#f0dcc4"/><ellipse cx="100" cy="108" rx="11" ry="8" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><ellipse cx="97" cy="105" rx="3" ry="1.8" fill="#fff" opacity=".8"/><path d="M100 116v4M91 121q4.500 5 9 0q4.500 5 9 0" fill="none" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/><g fill="#fffaf3" stroke="#4a3528" stroke-width="4.5"><circle cx="78" cy="84" r="17"/><circle cx="122" cy="84" r="17"/></g><path d="M95 82q5 -6 10 0" fill="none" stroke="#4a3528" stroke-width="4.5"/><g class="mEye"><g fill="#4a3528"><circle cx="80" cy="85" r="5"/><circle cx="120" cy="85" r="5"/></g><g fill="#fff"><circle cx="82" cy="83" r="1.7999999999999998"/><circle cx="122" cy="83" r="1.7999999999999998"/></g></g><path d="M92 42q2 -10 10 -12M102 41q3 -7 10 -7" fill="none" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M14 172q10 -22 34 -20q12 -12 30 -6q22 -8 44 0q18 -6 30 6q24 -2 34 20q2 14 -10 14H24q-12 0 -10 -14z" fill="#b98d63" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#9a7049"><circle cx="45" cy="170" r="4"/><circle cx="76" cy="176" r="3"/><circle cx="128" cy="174" r="4"/><circle cx="158" cy="168" r="3"/></g><g class="mBook"><path d="M100 148q-20 -12 -46 -6v32q26 -6 46 6q20 -12 46 -6v-32q-26 -6 -46 6z" fill="#3f6b7a" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 148v32" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 154q12 -1 22 4M112 158q10 -5 22 -4" stroke="#fffaf3" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="translate(54 160) rotate(-20) scale(0.85)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g><g transform="translate(146 160) rotate(20) scale(0.85)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g></g></symbol>
+<symbol id="moleB" viewBox="34 10 166 186"><g class="mDig"><g transform="rotate(14 164 110)"><path d="M164 62v84" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/><path d="M164 62v84" stroke="#c99a62" stroke-width="6"/><path d="M152 58h24" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/><path d="M150 142h28v20q-2 16 -14 22q-12 -6 -14 -22z" fill="#b9c3c4" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></g><ellipse cx="76" cy="184" rx="18" ry="8" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><ellipse cx="124" cy="184" rx="18" ry="8" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><g class="mBob"><path d="M46 134Q46 46 100 46t54 88q0 48 -54 48t-54 -48z" fill="#8a6650" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="154" rx="30" ry="22" fill="#f0dcc4"/><g fill="#ec9f90" opacity=".55"><ellipse cx="58" cy="114" rx="8" ry="5"/><ellipse cx="142" cy="114" rx="8" ry="5"/></g><ellipse cx="100" cy="116" rx="25" ry="17" fill="#f0dcc4"/><ellipse cx="100" cy="108" rx="11" ry="8" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><ellipse cx="97" cy="105" rx="3" ry="1.8" fill="#fff" opacity=".8"/><path d="M100 116v4M91 121q4.500 5 9 0q4.500 5 9 0" fill="none" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/><g fill="#fffaf3" stroke="#4a3528" stroke-width="4.5"><circle cx="79" cy="86" r="16"/><circle cx="121" cy="86" r="16"/></g><path d="M95 84q5 -6 10 0" fill="none" stroke="#4a3528" stroke-width="4.5"/><g class="mEye"><g fill="#4a3528"><circle cx="81" cy="87" r="5"/><circle cx="119" cy="87" r="5"/></g><g fill="#fff"><circle cx="83" cy="85" r="1.7999999999999998"/><circle cx="121" cy="85" r="1.7999999999999998"/></g></g><path d="M50 66q2 -44 50 -44t50 44z" fill="#eab750" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 67h116" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="11"/><path d="M42 67h116" stroke="#eab750" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="44" r="11" fill="#fffaf3" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 24v8" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="mWave"><g transform="translate(48 142) rotate(-30) scale(1)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g></g></g><g class="mDig"><g transform="translate(154 134) rotate(24) scale(1)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g></g></symbol>
+<symbol id="moleC" viewBox="30 8 150 180"><path d="M46 138Q46 50 100 50t54 88q0 46 -54 46t-54 -46z" fill="#8a6650" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 142q22 14 50 14t50 -14q6 30 -8 42H58q-14 -12 -8 -42z" fill="#fffaf3" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 154l14 12l14 -12M100 166v18" fill="none" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 160l-13 -7v14zM100 160l13 -7v14z" fill="#b04a38" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.500"/><g fill="#ec9f90" opacity=".55"><ellipse cx="58" cy="118" rx="8" ry="5"/><ellipse cx="142" cy="118" rx="8" ry="5"/></g><ellipse cx="100" cy="121" rx="25" ry="17" fill="#f0dcc4"/><ellipse cx="100" cy="113" rx="11" ry="8" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><ellipse cx="97" cy="110" rx="3" ry="1.8" fill="#fff" opacity=".8"/><path d="M100 121v4M91 126q4.500 5 9 0q4.500 5 9 0" fill="none" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2"/><g fill="#fffaf3" stroke="#4a3528" stroke-width="4.5"><circle cx="77" cy="90" r="19"/><circle cx="123" cy="90" r="19"/></g><path d="M96 88q4 -6 8 0" fill="none" stroke="#4a3528" stroke-width="4.5"/><g class="mEye"><g fill="#4a3528"><circle cx="79" cy="91" r="5"/><circle cx="121" cy="91" r="5"/></g><g fill="#fff"><circle cx="81" cy="89" r="1.7999999999999998"/><circle cx="123" cy="89" r="1.7999999999999998"/></g></g><path d="M58 72q8 -6 16 -3M142 72q-8 -6 -16 -3" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="3.5"/><path d="M68 40v18q32 14 64 0V40" fill="#4a3528"/><path d="M100 16l58 20l-58 20l-58 -20z" fill="#5d4435" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g class="mTas"><path d="M100 36l46 8v22" fill="none" stroke="#eab750" stroke-width="4" stroke-linecap="round"/><circle cx="146" cy="70" r="5" fill="#eab750" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></g><g transform="translate(50 160) rotate(-24) scale(0.9)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g><g class="mPoint"><path d="M150 158l14 -30" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/><circle cx="164" cy="126" r="3" fill="#b04a38"/><g transform="translate(150 160) rotate(20) scale(0.9)"><path d="M-14 4q-2 -18 14 -18t14 18q-2 12 -14 12t-14 -12z" fill="#ec9f90" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/><path d="M-6 -12v8M0 -14v9M6 -12v8" stroke="#4a3528"  stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none"/></g></g></symbol>
+<symbol id="moleD" viewBox="18 8 164 180"><g class="mTilt"><circle cx="100" cy="106" r="76" fill="#8a6650" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 30q-2 -12 8 -16M108 31q4 -8 12 -8" fill="none" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="140" rx="42" ry="30" fill="#f0dcc4"/><g fill="#ec9f90" opacity=".6"><ellipse cx="46" cy="126" rx="10" ry="6"/><ellipse cx="154" cy="126" rx="10" ry="6"/></g><ellipse cx="100" cy="122" rx="15" ry="11" fill="#ec9f90" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="95" cy="118" rx="4" ry="2.4" fill="#fff" opacity=".85"/><path d="M100 133v5M87 140q6.500 7 13 0q6.500 7 13 0" fill="none" stroke="#4a3528" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fffaf3" stroke="#4a3528" stroke-width="4.5"><circle cx="71" cy="90" r="23"/><circle cx="129" cy="90" r="23"/></g><path d="M94 88q6 -6 12 0" fill="none" stroke="#4a3528" stroke-width="4.5"/><g class="mEye"><g fill="#4a3528"><circle cx="73" cy="91" r="7"/><circle cx="127" cy="91" r="7"/></g><g fill="#fff"><circle cx="75" cy="89" r="2.52"/><circle cx="129" cy="89" r="2.52"/></g></g></g></symbol>
+</defs></svg>
+<main id="loading"><h1 class="logo"><svg class="mole" data-mole="D" aria-hidden="true"></svg>ふかぼり単語帳</h1><p id="loadmsg" style="margin-top:16px">読み込み中…</p></main>
 
 <main id="home" hidden>
   <p id="note" class="paper" hidden></p>
-  <h1>ふかぼり単語帳</h1>
+  <h1 class="logo"><svg class="mole" data-mole="D" aria-hidden="true"></svg>ふかぼり単語帳</h1>
   <section id="today" class="paper" hidden><h2>今日の復習</h2><p id="tmsg"></p><select id="tfrom" aria-label="復習するフォルダ"></select><button class="pill" id="trev">始める</button></section>
   <section id="cal" class="paper">
     <div class="row chead"><h2 id="ctitle"></h2><button class="txt push" id="calmore"></button></div>
@@ -166,7 +192,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
     </div>
   </section>
   <div class="fhead"><h2>フォルダ</h2><form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダ名" maxlength="60" autocomplete="off" required><button class="go">作る</button></form></div>
-  <p id="fempty">「英単語」「歴史」など、上の欄に名前を入れて最初のフォルダを作ってください。</p>
+  <p id="fempty" class="guide"><svg class="mole" data-mole="A" aria-hidden="true"></svg>「英単語」「歴史」など、上の欄に名前を入れて最初のフォルダを作ってください。</p>
   <ul id="folders"></ul>
   <section id="tags">
     <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
@@ -210,7 +236,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
 </main>
 
 <main id="result" hidden>
-  <h1>おつかれさま！</h1>
+  <div class="cheer"><svg class="mole" id="rmole" data-mole="C" aria-hidden="true"></svg><div><h1>おつかれさま！</h1><p id="rcheer"></p></div></div>
   <div class="paper"><p><span id="score"></span> <b id="scoreof"></b></p><p id="rstreak"></p><p id="rmsg"></p><ul id="missed"></ul></div>
   <div class="row"><button class="go big" id="again">間違えた問題だけもう一度</button><button class="big" id="redo">同じカードでもう一度</button><button class="txt" id="done">終わる</button></div>
 </main>
@@ -229,6 +255,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="row ehead"><div><h2 id="dat">カードを追加</h2><p class="note" id="asaved" role="status"></p></div><button type="button" class="check push" data-close aria-label="やめる">✕</button><button class="go check" aria-label="追加して閉じる">✓</button></div>
   <label>表（単語）<input id="cfront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="cback" rows="5" maxlength="5000"></textarea></label>
+  <div class="pic" id="cimg" hidden><img alt="付けた画像" hidden><div class="row"><button type="button" class="pick">＋ 画像を付ける</button><button type="button" class="txt del" hidden>画像を外す</button></div><p class="note" role="status" hidden></p><input type="file" accept="image/*" aria-label="画像を選ぶ" hidden></div>
   <div class="subs" id="csubs"><div></div><p>追加問題（タップで足せます）</p><div class="chips tpl" id="csubst"></div><button type="button">＋ 自分で問題を書く</button></div>
   <label>タグ（スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="ctagbox"></div>
@@ -240,6 +267,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="row ehead"><div><h2 id="dct">カードを編集</h2><p class="note" id="esaved" role="status"></p></div><button type="button" class="check push" id="ecancel" aria-label="変更をやめる">✕</button><button class="go check" aria-label="完了">✓</button></div>
   <label>表（単語）<input id="efront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
+  <div class="pic" id="eimg" hidden><img alt="付けた画像" hidden><div class="row"><button type="button" class="pick">＋ 画像を付ける</button><button type="button" class="txt del" hidden>画像を外す</button></div><p class="note" role="status" hidden></p><input type="file" accept="image/*" aria-label="画像を選ぶ" hidden></div>
   <div class="subs" id="esubs"><div></div><p>追加問題（タップで足せます）</p><div class="chips tpl" id="esubst"></div><button type="button">＋ 自分で問題を書く</button></div>
   <label>タグ（スペースで区切る）<input id="etags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="etagbox"></div>
@@ -276,6 +304,8 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="row ehead"><div><h2 id="ddt"></h2></div><button class="check push" aria-label="閉じる">✕</button></div>
   <div id="dbody"></div>
 </form></dialog>
+
+<dialog id="dzoom" aria-label="画像を大きく表示"><button type="button" class="check" data-close aria-label="閉じる">✕</button><div id="zbox"><img id="zimg" alt="カードの画像"></div></dialog>
 
 <dialog id="dseldel" aria-labelledby="dsdt"><form id="sdform">
   <h2 id="dsdt"></h2>
@@ -322,11 +352,23 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
 
+// もぐらの絵を入れる。<use> だとSafariで動かないことがあるので、中身をコピーする
+function drawMoles(){
+  for(const el of document.querySelectorAll('svg.mole')){
+    const k=el.dataset.mole;if(el._k===k)continue;
+    const m=$('mole'+k);el._k=k;el.setAttribute('viewBox',m.getAttribute('viewBox'));el.innerHTML=m.innerHTML;
+  }
+}
+drawMoles();
+// もぐらをタップすると、ぴょんと跳ねる
+addEventListener('click',e=>{const m=e.target.closest?.('svg.mole');if(!m)return;m.classList.remove('hop');void m.getBoundingClientRect();m.classList.add('hop')});
+
 /* ---------- 保存 ----------
    items: id → {type:'folder',name,at} または {type:'card',folder,front,back,tags,subs,at,ok,ng,last}
    と {type:'day',n,hit,log}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
    log は答えた順の ['カードid 1', 'カードid/追加問題id 0', …]。途中から付けた項目なので、古い日には無い
    subs は追加問題 [{id,q,a,last}]。カードのすぐ後に続けて出す
+   img は裏（説明）に付けた画像のid。画像そのものは別の置き場（assets）にあり、/_blob/id で表示できる
    last は直前の答え（1 わかる / 0 わからない / null まだ出していない）
    カードの due は次に復習する日 '2026-01-31'、lv は復習の段階（STEP の位置）。フォルダの exam は試験日 */
 const KEY='tango-cho';
@@ -401,7 +443,7 @@ const tally=cs=>{const m=new Map();for(const c of cs)for(const t of tagsOf(c))m.
 const list=t=>[...items].filter(([,v])=>v.type===t).map(([id,v])=>({...v,id})).sort(byAt);
 const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
 const fname=f=>f==='all'?'すべて':items.get(f)?.name||'';
-const addCard=(folder,front,back,tags,i=0,subs=[])=>write(newId(),'set',{type:'card',folder,front,back,tags,...(subs.length?{subs}:{}),at:Date.now()+i/1000,ok:0,ng:0,last:null});
+const addCard=(folder,front,back,tags,i=0,subs=[],img=null)=>write(newId(),'set',{type:'card',folder,front,back,tags,...(subs.length?{subs}:{}),...(img?{img}:{}),at:Date.now()+i/1000,ok:0,ng:0,last:null});
 
 /* ---------- 復習の予定 ----------
    わかるたびに間をあけ、わからなければ翌日に戻す。追加問題もカード全体で1つの予定にまとめる */
@@ -602,8 +644,9 @@ function drawFolder(f){
   $('sopen').hidden=!all.length&&$('search').hidden;
   $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
-  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button class="paper ringed" data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
-    ||`<li class="empty paper">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
+  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button class="paper ringed" data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||(c.img?'画像':'説明なし')}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||c.img||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${c.img?'<span>画像あり</span>':''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
+    ||(q||tagF?'<li class="empty paper">見つかりませんでした</li>':'<li class="empty paper guide"><svg class="mole" data-mole="B" aria-hidden="true"></svg>まだカードがありません。「カードを追加」から1枚目を作ってください。</li>');
+  if(!cs.length)drawMoles();
   $('more').hidden=cs.length<=shown;
   found=cs.map(c=>c.id);if(sel)sel=new Set(found.filter(id=>sel.has(id)));   // 見えなくなったカードは選択から外す
   drawSel();
@@ -641,17 +684,17 @@ function begin(ids,dir,f,tags=[],title=''){
 function drawQuiz(){
   while(quiz.i<quiz.ids.length&&!find(quiz.ids[quiz.i])){quiz.ids.splice(quiz.i,1);quiz.rev.splice(quiz.i,1)}
   if(quiz.i>=quiz.ids.length)return render();
-  const{c,sub}=find(quiz.ids[quiz.i]),rev=quiz.rev[quiz.i],back=c.back||'（説明なし）';
+  const{c,sub}=find(quiz.ids[quiz.i]),rev=quiz.rev[quiz.i],back=c.back||(c.img?'':'（説明なし）'),pic=!sub&&isImg(c.img)?c.img:null;
   const[a,b,la,lb]=sub?[sub.q,sub.a||'（答えなし）',`「${c.front}」の追加問題`,`「${c.front}」の追加問題の答え`]:rev?[back,c.front,'裏（説明）','表（単語）']:[c.front,back,'表（単語）','裏（説明）'];
   $('qname').textContent=quiz.title||(quiz.tags?.length?(quiz.f==='all'?'':fname(quiz.f)+'　')+quiz.tags.map(t=>'#'+t).join(' '):fname(quiz.f));
   $('qpos').textContent=`${quiz.i+1} / ${quiz.ids.length}`;
   $('qbar').style.width=quiz.i/quiz.ids.length*100+'%';
   $('undo').disabled=!quiz.log.length;
   $('turn').textContent='向き：'+OPT.dir.find(([v])=>v===quiz.dir)[1];
-  const k=JSON.stringify([quiz.i,a,b,la]);
+  const k=JSON.stringify([quiz.i,a,b,la,pic]);
   if($('stage')._k!==k){
     $('stage')._k=k;
-    const face=(cls,t,l)=>`<div class="face paper ringed ${cls}"><small>${esc(l)}</small><p class="${t.length>40||t.split('\n').length>4?'long':''}">${esc(t)}</p></div>`;
+    const face=(cls,t,l)=>{const im=pic&&(cls==='a')===!!rev;return`<div class="face paper ringed ${cls}${im?' pict':''}"><small>${esc(l)}</small><p class="${t.length>40||t.split('\n').length>4||im?'long':''}">${esc(t)}</p>${im?`<button type="button" class="qimg" aria-label="画像を大きく表示"><img src="${blob(pic)}" alt="" draggable="false"></button>`:''}</div>`};
     $('stage').innerHTML=`<div id="flip" class="${quiz.flip?'on':''}">${face('a',a,la)}${face('b',b,lb)}</div>`;
   }
   $('flip').classList.toggle('on',quiz.flip);
@@ -691,6 +734,8 @@ function drawResult(){
   $('rmsg').textContent=hit===n?'全部わかりました！':'わからなかった問題';
   $('missed').innerHTML=m.map(find).map(({c,sub})=>sub?`<li><b>${esc(c.front)}：${esc(sub.q)}</b>\n${esc(sub.a)}</li>`:`<li><b>${esc(c.front)}</b>\n${esc(c.back)}</li>`).join('');
   $('again').hidden=!m.length;
+  const[mole,msg]=hit>=n*.8?['C','すばらしい！しっかり掘れたね']:hit>=n*.5?['A','いい感じ！もう少しだよ']:['B','もう一回、掘ってみよう！'];
+  $('rmole').dataset.mole=mole;drawMoles();$('rcheer').textContent=msg;
 }
 
 /* ---------- 操作 ---------- */
@@ -799,6 +844,53 @@ for(const box of['csubs','esubs'])on(box,'click',e=>{
   drawTpl(box);
 });
 for(const box of['csubs','esubs'])on(box,'change',()=>drawTpl(box));
+/* ---------- カードの画像 ----------
+   選んだ写真は小さくしてから送る。画像の置き場が使えないとき（ファイルを直接開いたときなど）は、追加のボタンを出さない */
+let assets=null,picNo={cimg:0,eimg:0};
+const isImg=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(v),blob=id=>'/_blob/'+id;
+const picId=box=>$(box).dataset.id||null,picBusy=box=>!!$(box).dataset.busy;
+function setPic(box,id,msg=''){
+  const el=$(box),[img,row,note]=el.children,[add,del]=row.children;
+  picNo[box]++;delete el.dataset.busy;el.dataset.id=isImg(id)?id:'';id=picId(box);
+  el.classList.remove('imgbad');img.hidden=!id;if(id)img.src=blob(id);else img.removeAttribute('src');
+  add.disabled=false;add.hidden=!assets;add.textContent=id?'別の画像にする':'＋ 画像を付ける';del.hidden=!id;
+  note.textContent=msg;note.hidden=!msg;el.hidden=!assets&&!id;
+}
+async function shrink(f){
+  const url=URL.createObjectURL(f);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+async function addPic(box,f){
+  const el=$(box),note=el.children[2],before=picId(box),n=++picNo[box];
+  el.dataset.busy=1;el.children[1].children[0].disabled=true;note.hidden=false;note.textContent='画像を入れています…';
+  let b;try{b=await shrink(f)}catch{if(n===picNo[box])setPic(box,before,'この画像は読み込めませんでした。別の画像で試してください');return}
+  try{
+    const a=await assets.upload(b,{type:'image/jpeg'});
+    if(n!==picNo[box])return;   // 待っている間に、外す・閉じる・別のカードを開くなどをした
+    setPic(box,a.id);if(box==='eimg')saveEdit();
+  }catch(e){if(n===picNo[box])setPic(box,before,e?.code==='quota_or_state'?'画像を保存できる量がいっぱいです':e?.code==='rate_limited'?'少し待ってから、もう一度試してください':'画像を保存できませんでした。もう一度試してください')}
+}
+for(const box of['cimg','eimg']){
+  const[,row,,file]=$(box).children;
+  row.children[0].onclick=()=>file.click();
+  row.children[1].onclick=()=>{setPic(box,null);if(box==='eimg')saveEdit()};
+  file.onchange=e=>{e.stopPropagation();const f=file.files[0];file.value='';if(f)addPic(box,f)};
+  $(box).children[0].onclick=()=>zoom(picId(box));
+  setPic(box,null);
+}
+if(window.claude?.use)claude.use('assets').then(a=>{assets=a;for(const box of['cimg','eimg'])if(!picBusy(box))setPic(box,picId(box))},()=>{});
+function zoom(id){if(!id)return;$('zbox').className='';$('zimg').src=blob(id);popup('dzoom')}
+on('zbox','click',e=>{
+  const b=$('zbox'),r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  if(b.classList.toggle('big')){b.scrollLeft=x*b.scrollWidth-r.width/2;b.scrollTop=y*b.scrollHeight-r.height/2}
+});
+addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.getAttribute('src'))e.target.parentElement.classList.add('imgbad')},true);
 const AHINT='✓ を押すと追加されます';
 on('addopen','click',()=>{   // 「やめる」で閉じた書きかけは、次に開いたときも残っている
   const f=route().f;options($('cfolder'),f==='all'?'':f);if(!$('cfolder').value)$('cfolder').selectedIndex=0;
@@ -807,12 +899,13 @@ on('addopen','click',()=>{   // 「やめる」で閉じた書きかけは、次
 function addNow(more){
   const front=$('cfront').value.trim(),back=$('cback').value.trim();
   if(!front){
-    if(!more&&!back&&!rawSubs('csubs').some(x=>x.q||x.a))return $('dadd').close();
+    if(!more&&!back&&!picId('cimg')&&!picBusy('cimg')&&!rawSubs('csubs').some(x=>x.q||x.a))return $('dadd').close();
     $('asaved').textContent='表（単語）を入れてください';return $('cfront').focus();
   }
   if(lackQ('csubs')){$('asaved').textContent='追加問題の問題文を入れてください';return}
-  addCard($('cfolder').value,front,back,toTags($('ctags').value),0,readSubs('csubs'));
-  $('cfront').value=$('cback').value='';setSubs('csubs',[]);showSearch(false);tagF=null;
+  if(picBusy('cimg')){$('asaved').textContent='画像を入れ終わるまで、少し待ってね';return}
+  addCard($('cfolder').value,front,back,toTags($('ctags').value),0,readSubs('csubs'),picId('cimg'));
+  $('cfront').value=$('cback').value='';setSubs('csubs',[]);setPic('cimg',null);showSearch(false);tagF=null;
   if(more){$('asaved').textContent=`「${front.length>12?front.slice(0,12)+'…':front}」を追加しました`;$('dadd').scrollTop=0;$('cfront').focus()}
   else{$('ctags').value='';$('dadd').close();toast('追加しました')}
   render();
@@ -854,18 +947,18 @@ on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
   if(sel){const id=b.dataset.c;sel.delete(id)||sel.add(id);return drawSel()}
   editing=b.dataset.c;const c=items.get(editing);orig=fields(c);$('esaved').textContent=HINT;
-  $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);popup('dcard');
+  $('efront').value=c.front;$('eback').value=c.back;setPic('eimg',c.img);$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);popup('dcard');
 });
 /* 編集は自動保存。欄から離れたとき、タグを選んだとき、閉じたとき、アプリを離れたときに、変わった項目だけ書き込む */
 const HINT='自動で保存されます';
 const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(a[k])));
-const fields=c=>({front:c.front,back:c.back,tags:tagsOf(c),subs:subsOf(c),folder:c.folder});
+const fields=c=>({front:c.front,back:c.back,img:c.img||null,tags:tagsOf(c),subs:subsOf(c),folder:c.folder});
 let orig=null,fEdit=null,fOrig=null;
 const ffields=f=>({name:f.name,exam:f.exam||''});
 function saveEdit(){
   const c=items.get(editing);if(!c)return;
   const front=$('efront').value.trim();
-  const d=diff(fields(c),{front:front||c.front,back:$('eback').value.trim(),tags:toTags($('etags').value),subs:readSubs('esubs',[...subsOf(c),...orig.subs]),folder:$('efolder').value||c.folder});
+  const d=diff(fields(c),{front:front||c.front,back:$('eback').value.trim(),img:picId('eimg'),tags:toTags($('etags').value),subs:readSubs('esubs',[...subsOf(c),...orig.subs]),folder:$('efolder').value||c.folder});
   if(Object.keys(d).length){write(editing,'patch',d);render()}
   $('esaved').textContent=rawSubs('esubs').some(x=>!x.q&&x.a)?'追加問題の問題文を入れてください':!front?'単語が空なので、元の単語のままです':Object.keys(diff(orig,fields(items.get(editing)))).length?'保存しました':HINT;
 }
@@ -899,10 +992,10 @@ function revert(id,o,dlg){
 on('ecancel','click',()=>{saveEdit();const id=editing;editing=null;revert(id,orig,'dcard')});
 on('fcancel','click',()=>{saveFolder();const id=fEdit;fEdit=null;revert(id,fOrig,'dfolder')});
 const flush=()=>{if(editing)saveEdit();if(fEdit)saveFolder()};
-on('eform','change',saveEdit);on('dcard','close',endEdit);
+on('eform','change',saveEdit);on('dcard','close',()=>{endEdit();picNo.eimg++;delete $('eimg').dataset.busy});
 // 記録のカードを押すと、その1枚だけ出題する。答えるか、やめると、記録の画面に戻る
 on('dbody','click',e=>{const k=e.target.closest('[data-k]')?.dataset.k,x=k&&find(k);if(x){begin([k],'fb',x.c.folder,[]);quiz.day=dayOpen}});
-submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').close()});
+submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}if(picBusy('eimg')){$('esaved').textContent='画像を入れ終わるまで、少し待ってね';return}endEdit();$('dcard').close()});
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 on('edel','click',()=>{const id=editing;askDel(`「${items.get(id)?.front||''}」を削除しますか？`,DELMSG,()=>{editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()})});
@@ -947,7 +1040,7 @@ function clean(id,v){
   if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit),...(log.length?{log}:{})}:null;
   if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at),...(isDate(v.exam)?{exam:v.exam}:{})};
   const subs=(Array.isArray(v.subs)?v.subs:[]).filter(x=>x&&okId(x.id)&&str(x.q,500)).slice(0,20).map(x=>({id:x.id,q:str(x.q,500),a:str(x.a,5000),last:x.last===1||x.last===0?x.last:null}));
-  if(v.type==='card'&&str(v.front,500))return{...(subs.length?{subs}:{}),...(isDate(v.due)?{due:v.due,lv:Math.min(num(v.lv),STEP.length-1)}:{}),type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
+  if(v.type==='card'&&str(v.front,500))return{...(subs.length?{subs}:{}),...(isImg(v.img)?{img:v.img}:{}),...(isDate(v.due)?{due:v.due,lv:Math.min(num(v.lv),STEP.length-1)}:{}),type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
   return null;
 }
 const same=(id,a,b)=>JSON.stringify(clean(id,a))===JSON.stringify(clean(id,b));
@@ -1039,9 +1132,9 @@ on('stage','pointerup',e=>{
   stage.dataset.fly=1;stage.dataset.s=dx>0?'ok':'ng';settle(`translateX(${dx>0?'':'-'}120vw) rotate(${dx>0?'':'-'}12deg)`);setTimeout(done,190);
 });
 on('stage','pointercancel',()=>{if(drag?.on)settle();drag=null});
-on('stage','click',()=>{if(swiped){swiped=false;return}if(stage.dataset.fly)return;if(!String(getSelection()))flip()});
+on('stage','click',e=>{if(swiped){swiped=false;return}if(stage.dataset.fly)return;if(e.target.closest('.qimg'))return zoom(find(quiz.ids[quiz.i])?.c.img);if(!String(getSelection()))flip()});
 addEventListener('keydown',e=>{
-  if($('quiz').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  if($('quiz').hidden||document.querySelector('dialog[open]')||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key===' '&&!e.target.closest('button')||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();flip()}
   else if(e.key==='ArrowLeft')answer(false);else if(e.key==='ArrowRight')answer(true);
 });
