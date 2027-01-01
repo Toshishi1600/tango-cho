@@ -49,7 +49,8 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #cards .bk{padding-left:16px;border-left:2px dashed #d9c3aa;font-size:15px;line-height:1.6}#cards .bk.no{color:var(--soft)}
 #cards .st{align-self:start;justify-self:end;min-width:72px;padding:3px 10px;border-radius:99px;text-align:center;font-size:13px;line-height:1.4;font-weight:700;white-space:nowrap;background:#eadccb;color:var(--ink)}#cards .st.ng{background:var(--red);color:var(--on)}#cards .st.ok{background:var(--blue);color:var(--on)}
 #cards button:focus-visible{outline-offset:-3px}
-#cards small{color:var(--soft);font-size:13px;grid-column:1/-1}
+#cards small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--soft);font-size:13px;font-weight:700}
+#cards i{font-style:normal;font-size:14px;line-height:1.4;padding:2px 10px;border:1.5px solid #b08d6e;border-radius:7px;background:#f8ecdd;color:var(--main);overflow-wrap:anywhere}
 .empty{padding:32px 20px;text-align:center}
 #more{display:block;margin:16px auto}
 /* 出題 */
@@ -469,7 +470,7 @@ function drawFolder(f){
   $('bulk').hidden=$('fedit').hidden=f==='all';
   $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
-  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${esc([f==='all'?fname(c.folder):'',subsOf(c).length?`追加問題${subsOf(c).length}問`:'',hash(c)].filter(Boolean).join('　'))}</small>`:''}</button></li>`).join('')
+  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
     ||`<li class="empty">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
   $('more').hidden=cs.length<=shown;
 }
