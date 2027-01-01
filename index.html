@@ -111,7 +111,9 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #allrow{margin:26px 0 0}#fempty{margin-top:8px}
 #stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
-#dinfo{font-size:14px}.month #dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:16px}
+#dinfo{font-size:14px;flex:1}.drow{flex-wrap:nowrap}.drow .txt{flex:none}.month .drow{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}.month #dinfo{font-size:16px}
+.dmsg{font-size:21px;font-weight:900;line-height:1.4}#dbody{display:grid;gap:12px}#dbody .sum{margin:0;font-size:14px}#dbody h3{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:16px;font-weight:900}#dbody h3 i{width:12px;height:12px;border-radius:50%;background:var(--blue)}#dbody h3 i.ng{background:var(--red)}
+#dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody li span{font-size:15px}#dbody li small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid>span{font-size:13px;font-weight:700;color:var(--soft)}
 .cbody>div:first-child{overflow-x:clip;overflow-clip-margin:4px}
@@ -149,7 +151,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
         <div class="row mon" id="cmon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
         <div class="grid" id="days"></div>
       </div>
-      <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
+      <div><dl id="stats"></dl><div class="row drow"><p id="dinfo" role="status"></p><button class="txt push" id="dmore" hidden>くわしく</button></div></div>
     </div>
   </section>
   <div class="fhead"><h2>フォルダ</h2><form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダ名" maxlength="60" autocomplete="off" required><button class="go">作る</button></form></div>
@@ -258,6 +260,11 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="row"><button class="go" id="bgo"></button><button type="button" class="txt" data-close>やめる</button></div>
 </form></dialog>
 
+<dialog id="dday" aria-labelledby="ddt"><form method="dialog">
+  <div class="row ehead"><div><h2 id="ddt"></h2></div><button class="check push" aria-label="閉じる">✕</button></div>
+  <div id="dbody"></div>
+</form></dialog>
+
 <dialog id="dseldel" aria-labelledby="dsdt"><form id="sdform">
   <h2 id="dsdt"></h2>
   <p>追加問題や学習の記録もいっしょに消えます。</p>
@@ -305,7 +312,8 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 
 /* ---------- 保存 ----------
    items: id → {type:'folder',name,at} または {type:'card',folder,front,back,tags,subs,at,ok,ng,last}
-   と {type:'day',n,hit}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
+   と {type:'day',n,hit,log}（id は d-2026-01-31。その日に答えた枚数と、わかった枚数）
+   log は答えた順の ['カードid 1', 'カードid/追加問題id 0', …]。途中から付けた項目なので、古い日には無い
    subs は追加問題 [{id,q,a,last}]。カードのすぐ後に続けて出す
    last は直前の答え（1 わかる / 0 わからない / null まだ出していない） */
 const KEY='tango-cho';
@@ -385,8 +393,12 @@ const addCard=(folder,front,back,tags,i=0,subs=[])=>write(newId(),'set',{type:'c
 /* ---------- 学習の記録 ---------- */
 const dayId=d=>`d-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const dayN=id=>items.get(id)?.n||0;
-function logDay(id,n,hit){
-  const d=items.get(id)||{n:0,hit:0},v={type:'day',n:Math.max(0,d.n+n),hit:Math.max(0,d.hit+hit)};
+const logOf=d=>Array.isArray(d?.log)?d.log:[];
+function logDay(id,n,hit,key){
+  const d=items.get(id)||{n:0,hit:0},log=[...logOf(d)];
+  if(n>0){if(log.length<500)log.push(`${key} ${hit}`)}
+  else{const i=log.lastIndexOf(`${key} ${-hit}`);if(i>=0)log.splice(i,1)}
+  const v={type:'day',n:Math.max(0,d.n+n),hit:Math.max(0,d.hit+hit),...(log.length?{log}:{})};
   if(v.n)write(id,'set',v);else if(items.has(id))write(id,'del');
 }
 function streaks(){
@@ -399,6 +411,20 @@ function streaks(){
     run=prev===t-1?run+1:1;prev=t;best=Math.max(best,run);
   }
   return{now,best};
+}
+const dayMsg=d=>d.hit>=d.n?`${d.n}枚全部覚えました！`:d.hit?`${d.n}枚中、${d.hit}枚覚えました！`:`${d.n}枚に挑戦しました！`;
+// その日のくわしい記録
+function openDay(id){
+  const d=items.get(id);if(!d?.n)return;
+  const[y,m,k]=id.slice(2).split('-').map(Number),log=logOf(d),miss=Math.max(0,d.n-d.hit),by=new Map();
+  $('ddt').textContent=`${m}月${k}日（${'日月火水木金土'[new Date(y,m-1,k).getDay()]}）`;
+  for(const l of log){const[key,v]=l.split(' ');const o=by.get(key)||{c:0};o.c++;o.v=+v;by.set(key,o)}   // 同じカードは最後の答えで分ける
+  const rows=[...by].map(([key,o])=>({...o,f:find(key)})),gone=rows.filter(x=>!x.f).length;
+  const part=(v,t,k)=>{const l=rows.filter(x=>x.f&&x.v===v);return l.length?`<h3><i class="${k}"></i>${t}<b>${l.length}</b></h3><ul>${l.map(({f,c})=>`<li><b>${esc(f.c.front)}</b>${f.sub?`<span>${esc(f.sub.q)}</span>`:''}${c>1?`<small>${c}回答えた</small>`:''}</li>`).join('')}</ul>`:''};
+  const notes=[gone&&`今はもうないカードが${gone}枚あります。`,d.n>log.length&&(log.length?`ほかの${d.n-log.length}枚は、どのカードかの記録がありません。`:'この日は、どのカードを勉強したかの記録がありません。')].filter(Boolean);
+  $('dbody').innerHTML=`<p class="dmsg">${dayMsg(d)}</p><span class="mix" aria-hidden="true">${miss?`<i class="ng" style="flex:${miss}"></i>`:''}${d.hit?`<i class="ok" style="flex:${d.hit}"></i>`:''}</span>
+    <p class="sum"><span><i class="ng"></i>わからなかった<b>${miss}</b></span><span><i class="ok"></i>覚えた<b>${d.hit}</b></span><span>正解率<b>${Math.round(d.hit/d.n*100)}</b>%</span></p>${part(0,'わからなかったカード','ng')}${part(1,'覚えたカード','ok')}${notes.map(t=>`<p class="note">${t}</p>`).join('')}`;
+  popup('dday');
 }
 let month=0,picked=null,calOpen=false;   // month は今月から何か月ずらすか
 function drawCal(){
@@ -419,7 +445,8 @@ function drawCal(){
   $('cstreak').textContent=!calOpen&&s.now?`${s.now}日連続`:'';
   $('stats').innerHTML=[['連続学習',s.now,'日'],['いちばん長い連続',s.best,'日'],[`${mo+1}月に勉強した日`,cnt,'日']].map(([t,n,u])=>`<div><dt>${t}</dt><dd><b>${n}</b> ${u}</dd></div>`).join('');
   const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number);
-  $('dinfo').textContent=(id===today?'今日':`${dm}月${dd}日`)+(d?.n?`は${d.n}枚に答えて、${d.hit}枚わかりました`:id===today?'はまだ勉強していません':'の記録はありません');
+  const name=id===today?'今日':`${dm}月${dd}日`;
+  $('dinfo').textContent=d?.n?`${name}は${dayMsg(d)}`:name+(id===today?'はまだ勉強していません':'の記録はありません');$('dmore').hidden=!d?.n;
 }
 
 /* ---------- 画面 ---------- */
@@ -593,14 +620,14 @@ function answer(ok){
   const day=dayId(new Date());
   quiz.log.push({id:key,day,hit:ok,prev:sub?{last:sub.last}:{ok:o,ng,last}});
   quiz.i++;quiz.flip=false;
-  logDay(day,1,ok?1:0);
+  logDay(day,1,ok?1:0,key);
   if(sub)mark(id,sid,ok?1:0);
   else write(id,'patch',ok?{ok:o+1,last:1}:{ng:ng+1,last:0});
   render();
 }
 function undo(){
   const l=quiz.log.pop();if(!l)return;
-  if(l.day)logDay(l.day,-1,l.hit?-1:0);
+  if(l.day)logDay(l.day,-1,l.hit?-1:0,l.id);
   const x=find(l.id);if(x?.sub)mark(x.id,x.sid,l.prev.last);else if(x)write(x.id,'patch',l.prev);
   quiz.i=Math.max(0,quiz.i-1);quiz.flip=false;render();
 }
@@ -679,7 +706,8 @@ on('cal','pointerup',e=>{
   slide(`${n*100}%`);$('days').offsetWidth;slide('',200);   // 新しい月が反対側から入ってくる
 });
 on('cal','pointercancel',()=>{if(cd?.on)slide('',180);cd=null});
-on('days','click',e=>{if(cswiped){cswiped=false;return}const b=e.target.closest('[data-d]');if(b){picked=b.dataset.d;drawCal()}});
+on('days','click',e=>{if(cswiped){cswiped=false;return}const b=e.target.closest('[data-d]');if(b){picked=b.dataset.d;drawCal();openDay(picked)}});
+on('dmore','click',()=>openDay(picked||dayId(new Date())));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
@@ -827,7 +855,8 @@ const okId=id=>typeof id==='string'&&/^[A-Za-z0-9-]{1,80}$/.test(id);
 // 読み込んだ1件を、アプリが使う項目だけに整える。使えないものは null
 function clean(id,v){
   if(!okId(id)||!v||typeof v!=='object')return null;
-  if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit)}:null;
+  const log=logOf(v).filter(x=>/^[A-Za-z0-9-]{1,80}(\/[A-Za-z0-9-]{1,80})? [01]$/.test(x)).slice(0,500);
+  if(v.type==='day')return/^d-\d{4}-\d\d-\d\d$/.test(id)&&num(v.n)?{type:'day',n:num(v.n),hit:num(v.hit),...(log.length?{log}:{})}:null;
   if(v.type==='folder'&&str(v.name,60))return{type:'folder',name:str(v.name,60),at:num(v.at)};
   const subs=(Array.isArray(v.subs)?v.subs:[]).filter(x=>x&&okId(x.id)&&str(x.q,500)).slice(0,20).map(x=>({id:x.id,q:str(x.q,500),a:str(x.a,5000),last:x.last===1||x.last===0?x.last:null}));
   if(v.type==='card'&&str(v.front,500))return{...(subs.length?{subs}:{}),type:'card',folder:okId(v.folder)?v.folder:'',front:str(v.front,500),back:str(v.back,5000),tags:toTags(tagsOf(v).filter(t=>typeof t==='string').join(' ')),at:num(v.at),ok:num(v.ok),ng:num(v.ng),last:v.last===1||v.last===0?v.last:null};
