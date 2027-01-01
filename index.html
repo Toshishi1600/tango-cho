@@ -480,7 +480,7 @@ function drawFolder(f){
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
   chips('tagf',tg,t=>t===tagF);drawPick();
   const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)+subsOf(c).map(x=>'\n'+x.q+'\n'+x.a).join('')).toLowerCase().includes(q))).sort(SORT[$('sort').value]);
-  $('sortrow').hidden=all.length<2;$('ccount').textContent=q||tagF?`${cs.length}枚見つかりました`:'';
+  $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
