@@ -37,7 +37,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #folders button{width:100%;min-height:104px;text-align:left;border:0;padding:16px 16px 16px 52px;display:grid;gap:6px;align-content:center}
 #folders b{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
-#fadd{margin-top:22px;display:flex;gap:10px}#fadd button{flex:none}
+.fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd button{flex:none}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 .links{margin-left:-8px;gap:2px 10px}
 .lhead{margin:24px 0 12px}.lhead input{flex:1 1 200px;width:auto}
@@ -126,11 +126,10 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
       <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
     </div>
   </section>
-  <h2>フォルダ</h2>
-  <p id="fempty">「英単語」「歴史」など、下の欄に名前を入れて最初のフォルダを作ってください。</p>
+  <div class="fhead"><h2>フォルダ</h2><form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダ名" maxlength="60" autocomplete="off" required><button class="go">作る</button></form></div>
+  <p id="fempty">「英単語」「歴史」など、上の欄に名前を入れて最初のフォルダを作ってください。</p>
   <ul id="folders"></ul>
   <div class="tools" id="allrow"><button class="go big" id="playall">全部から出題</button><button class="big" id="seeall">すべてのカード</button></div>
-  <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
   <section id="tags">
     <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
     <div class="chips" id="taglist"></div>
