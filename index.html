@@ -33,8 +33,6 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .ringed{position:relative;padding-left:52px}
 .ringed::before{content:"";position:absolute;left:18px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 0 var(--edge)}
 .ringed::after{content:"";position:absolute;left:-14px;top:50%;box-sizing:border-box;width:42px;height:42px;margin-top:-21px;border:5px solid var(--ring);border-radius:50%;clip-path:polygon(0 0,100% 0,100% 54%,33% 54%,33% 100%,0 100%);pointer-events:none}
-.hero{margin:26px 0 36px 12px;padding-block:30px;padding-right:24px;display:grid;gap:18px;box-shadow:0 4px 0 var(--edge),6px 10px 0 -1px var(--card),6px 14px 0 -1px var(--edge)}
-.hero b{font-size:clamp(28px,8vw,52px);line-height:1.2;font-weight:900;overflow-wrap:anywhere}
 #folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin:16px 0 0;padding:0 0 0 12px;list-style:none}
 #folders button{width:100%;min-height:104px;text-align:left;border:0;padding:16px 16px 16px 52px;display:grid;gap:6px;align-content:center}
 #folders b{font-size:19px;line-height:1.35;overflow-wrap:anywhere}
@@ -90,10 +88,11 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
 #tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin-bottom:12px}
 #otag{max-height:160px;overflow-y:auto}
-#cal{margin-top:40px;scroll-margin-top:16px}
-#cal .paper{margin-top:14px;padding:18px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start}
+#cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}#cstreak{color:var(--blue)}
+.cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+#allrow{margin:26px 0 0}#fempty{margin-top:8px}
 #stats{margin:0;display:grid;gap:12px}#stats div{display:flex;align-items:baseline;gap:10px}#stats dt{font-size:14px;flex:1}#stats dd{margin:0;font-weight:700}#stats dd b{font-size:32px;line-height:1.1;font-weight:900}
-#dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+#dinfo{font-size:14px}.month #dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:16px}
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid>span{font-size:13px;font-weight:700;color:var(--soft)}
 .grid button{min-height:46px;padding:2px 0;border:2px solid transparent;border-radius:10px;line-height:1.2;font-size:15px;font-weight:500}
@@ -117,27 +116,24 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 <main id="home" hidden>
   <p id="note" class="paper" hidden></p>
   <h1>ふかぼり単語帳</h1>
-  <section class="paper ringed hero">
-    <b id="heroword"></b>
-    <p id="herotext"></p>
-    <div class="row" id="herobtns"><button class="go big" id="playall">ランダムに出題</button><button class="txt" id="seeall">すべてのカード</button><button class="txt" id="seecal">学習カレンダー</button></div>
-  </section>
-  <h2>フォルダ</h2>
-  <ul id="folders"></ul>
-  <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
-  <section id="tags">
-    <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
-    <div class="chips" id="taglist"></div>
-  </section>
-  <section id="cal">
-    <h2>学習カレンダー</h2>
-    <div class="paper">
+  <section id="cal" class="paper">
+    <div class="row chead"><h2 id="ctitle"></h2><b id="cstreak"></b><button class="txt push" id="calmore"></button></div>
+    <div class="cbody">
       <div>
-        <div class="row mon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
+        <div class="row mon" id="cmon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
         <div class="grid" id="days"></div>
       </div>
       <div><dl id="stats"></dl><p id="dinfo" role="status"></p></div>
     </div>
+  </section>
+  <h2>フォルダ</h2>
+  <p id="fempty">「英単語」「歴史」など、下の欄に名前を入れて最初のフォルダを作ってください。</p>
+  <ul id="folders"></ul>
+  <div class="tools" id="allrow"><button class="go big" id="playall">全部から出題</button><button class="big" id="seeall">すべてのカード</button></div>
+  <form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダの名前" maxlength="60" autocomplete="off" required><button class="go">作る</button></form>
+  <section id="tags">
+    <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
+    <div class="chips" id="taglist"></div>
   </section>
   <section id="bk">
     <h2>バックアップ</h2>
@@ -374,25 +370,30 @@ function streaks(){
   }
   return{now,best};
 }
-let month=0,picked=null;   // month は今月から何か月ずらすか
+let month=0,picked=null,calOpen=false;   // month は今月から何か月ずらすか
 function drawCal(){
   const now=new Date(),today=dayId(now),m=new Date(now.getFullYear(),now.getMonth()+month,1),y=m.getFullYear(),mo=m.getMonth();
-  const last=new Date(y,mo+1,0).getDate(),foc=document.activeElement?.dataset?.d;
+  const foc=document.activeElement?.dataset?.d,days=[];
+  if(calOpen)for(let k=1,e=new Date(y,mo+1,0).getDate();k<=e;k++)days.push(new Date(y,mo,k));
+  else for(let k=0;k<7;k++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()+k));
   let h=[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join(''),cnt=0;
-  for(let k=1;k<=last;k++){
-    const id=dayId(new Date(y,mo,k)),n=dayN(id);if(n)cnt++;
-    h+=`<button data-d="${id}" ${k===1?`style="grid-column-start:${m.getDay()+1}"`:''} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${mo+1}月${k}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${k}<small>${n||'&nbsp;'}</small></button>`;
-  }
+  days.forEach((d,i)=>{
+    const id=dayId(d),n=dayN(id);if(n)cnt++;
+    h+=`<button data-d="${id}" ${i?'':`style="grid-column-start:${d.getDay()+1}"`} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${d.getDate()}<small>${n||'&nbsp;'}</small></button>`;
+  });
   $('days').innerHTML=h;if(foc)$('days').querySelector(`[data-d="${foc}"]`)?.focus();
   $('mname').textContent=`${y}年${mo+1}月`;$('mnext').disabled=month>=0;
   const s=streaks();
+  $('cal').classList.toggle('month',calOpen);$('cmon').hidden=$('stats').hidden=!calOpen;
+  $('ctitle').textContent=calOpen?'学習カレンダー':'今週の学習';$('calmore').textContent=calOpen?'1週間に戻す':'1か月を見る';
+  $('cstreak').textContent=!calOpen&&s.now?`${s.now}日連続`:'';
   $('stats').innerHTML=[['連続学習',s.now,'日'],['いちばん長い連続',s.best,'日'],[`${mo+1}月に勉強した日`,cnt,'日']].map(([t,n,u])=>`<div><dt>${t}</dt><dd><b>${n}</b> ${u}</dd></div>`).join('');
   const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number);
   $('dinfo').textContent=(id===today?'今日':`${dm}月${dd}日`)+(d?.n?`は${d.n}枚に答えて、${d.hit}枚わかりました`:id===today?'はまだ勉強していません':'の記録はありません');
 }
 
 /* ---------- 画面 ---------- */
-let tagF=null,quiz=null,hero=null,shown=100,editing=null,lastView='';
+let tagF=null,quiz=null,shown=100,editing=null,lastView='';
 const route=()=>{
   const h=location.hash.slice(1);
   if(h==='quiz'&&quiz)return{v:quiz.i<quiz.ids.length?'quiz':'result'};
@@ -410,10 +411,7 @@ function render(){
 }
 function drawHome(){
   const cs=list('card'),fs=list('folder');
-  if(!items.has(hero))hero=cs.length?cs[Math.floor(Math.random()*cs.length)].id:null;
-  $('heroword').textContent=hero?items.get(hero).front:fs.length?'カードを入れよう':'最初のフォルダを作ろう';
-  $('herotext').textContent=cs.length?`${cs.length}枚のうち${cs.filter(c=>state(c)===1).length}枚おぼえた`:fs.length?'下のフォルダを開くと、カードを追加できます。':'「英単語」「歴史」など、下の欄に名前を入れてください。';
-  $('herobtns').hidden=!cs.length;
+  $('fempty').hidden=!!fs.length;$('allrow').hidden=!cs.length;
   drawCal();
   const tg=tally(cs);$('tags').hidden=!tg.length;chips('taglist',tg);
   const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
@@ -576,7 +574,7 @@ addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').for
 
 on('playall','click',()=>openPlay('all'));
 on('seeall','click',()=>go('f-all'));
-on('seecal','click',()=>$('cal').scrollIntoView());
+on('calmore','click',()=>{calOpen=!calOpen;month=0;picked=null;drawCal()});
 on('mprev','click',()=>{month--;picked=null;drawCal()});on('mnext','click',()=>{month++;picked=null;drawCal()});
 on('days','click',e=>{const b=e.target.closest('[data-d]');if(b){picked=b.dataset.d;drawCal()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
