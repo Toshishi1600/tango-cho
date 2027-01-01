@@ -40,7 +40,9 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 .links{margin-left:-8px;gap:2px 10px}
-#sortrow{display:flex;align-items:center;gap:8px;margin-top:18px}#ccount{margin-right:auto;font-size:14px;font-weight:700}#sortrow label{flex:none;font-size:13px}#sort{width:auto;height:34px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
+/* タグと並び順は同じ段。タグが多いときは折り返し、並び順は最後の段の右端 */
+#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}#tagf{display:contents}#tagf button{min-height:36px;padding:2px 12px}
+#sortrow{display:flex;align-items:center;gap:10px;margin-left:auto}#ccount{font-size:14px;font-weight:700}#ccount:empty{display:none}#sort{width:auto;height:36px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
 #cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
 #cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
@@ -96,7 +98,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
 .chips button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
 #ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
-#tags{margin-top:36px}#tags .chips{margin-top:14px}#tagf{margin:20px 0 14px}
+#tags{margin-top:36px}#tags .chips{margin-top:14px}
 #otag{max-height:160px;overflow-y:auto}
 #cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}#cstreak{color:var(--blue)}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
@@ -160,10 +162,10 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <p id="fstat"></p>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
-  <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
-  <div id="sortrow"><span id="ccount"></span><label for="sort">並び順</label><select id="sort">
+  <div id="lhead"><div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
+  <div id="sortrow"><span id="ccount"></span><select id="sort" aria-label="並び順">
     <option value="state">ステータス順</option><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option>
-  </select></div>
+  </select></div></div>
   <ul id="cards"></ul>
   <button id="more">もっと見る</button>
 </main>
