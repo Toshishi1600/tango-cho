@@ -107,11 +107,10 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #ctagbox,#etagbox,#btagbox{margin-top:-4px}.chips:empty{display:none}
 #tags{margin-top:36px}#tags .chips{margin-top:14px}
 #otag{max-height:160px;overflow-y:auto}
-#cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}#cstreak{color:var(--blue)}
+#cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #allrow{margin:26px 0 0}#fempty{margin-top:8px}
 #stats{margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}#stats div+div{border-left:2px solid var(--line)}#stats dt{font-size:13px;font-weight:700;white-space:nowrap}#stats dd{margin:0;font-size:14px;font-weight:700;line-height:1.3}#stats dd b{font-size:24px;font-weight:900}
-#dinfo{font-size:14px}.month #dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:16px}
 .dmsg{font-size:21px;font-weight:900;line-height:1.4}#dbody{display:grid;gap:12px}#dbody .sum{margin:0;font-size:14px}#dbody h3{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:16px;font-weight:900}#dbody h3 i{width:12px;height:12px;border-radius:50%;background:var(--blue)}#dbody h3 i.ng{background:var(--red)}
 #dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody li button{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;position:relative;width:100%;padding:8px 24px 8px 0;border:0;border-radius:0;text-align:left;font-weight:500}#dbody li button::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #8f6c53;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}#dbody li button span{font-size:15px}#dbody li button small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
 .mon{justify-content:space-between;margin-bottom:8px}.mon button{width:44px;padding:0}
@@ -134,7 +133,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:not([hidden])) #toast{bottom:140px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
-@media(max-width:641px){.month #stats{border-top:1px solid var(--line);padding-top:14px}}   /* カレンダーと縦に並ぶ幅のときだけ */
+@media(max-width:641px){#stats{border-top:1px solid var(--line);padding-top:14px}}   /* カレンダーと縦に並ぶ幅のときだけ */
+#dinfo{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 @media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards .bk{grid-column:1/-1;grid-row:2;padding:8px 0 0;border-left:0;border-top:2px dashed #d9c3aa}}
 @media(prefers-reduced-motion:reduce){#flip{transition:none}}
 </style>
@@ -146,7 +146,7 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <p id="note" class="paper" hidden></p>
   <h1>ふかぼり単語帳</h1>
   <section id="cal" class="paper">
-    <div class="row chead"><h2 id="ctitle"></h2><b id="cstreak"></b><button class="txt push" id="calmore"></button></div>
+    <div class="row chead"><h2 id="ctitle"></h2><button class="txt push" id="calmore"></button></div>
     <div class="cbody">
       <div>
         <div class="row mon" id="cmon"><button id="mprev" aria-label="前の月">←</button><b id="mname"></b><button id="mnext" aria-label="次の月">→</button></div>
@@ -426,27 +426,30 @@ function drawDay(id){
   $('dbody').innerHTML=`<p class="dmsg">${dayMsg(d)}</p><span class="mix" aria-hidden="true">${miss?`<i class="ng" style="flex:${miss}"></i>`:''}${d.hit?`<i class="ok" style="flex:${d.hit}"></i>`:''}</span>
     <p class="sum"><span><i class="ng"></i>わからなかった<b>${miss}</b></span><span><i class="ok"></i>覚えた<b>${d.hit}</b></span><span>正解率<b>${Math.round(d.hit/d.n*100)}</b>%</span></p>${part(0,'わからなかったカード','ng')}${part(1,'覚えたカード','ok')}`;
 }
-function openDay(id){if(!items.get(id)?.n)return;dayOpen=id;drawDay(id);popup('dday')}
+function openDay(id){
+  if(!items.get(id)?.n){const[,m,d]=id.slice(2).split('-').map(Number);if(!calOpen)toast(`${m}月${d}日の記録はありません`);return}
+  dayOpen=id;drawDay(id);popup('dday');
+}
 let month=0,picked=null,calOpen=false;   // month は今月から何か月ずらすか
 function drawCal(){
   const now=new Date(),today=dayId(now),m=new Date(now.getFullYear(),now.getMonth()+month,1),y=m.getFullYear(),mo=m.getMonth();
   const foc=document.activeElement?.dataset?.d,days=[];
   if(calOpen)for(let k=1,e=new Date(y,mo+1,0).getDate();k<=e;k++)days.push(new Date(y,mo,k));
   else for(let k=0;k<7;k++)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()+k));
-  let h=[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join(''),cnt=0;
+  let h=[...'日月火水木金土'].map(w=>`<span>${w}</span>`).join('');
+  const cnt=[...items].filter(([id,v])=>v.type==='day'&&v.n&&id.startsWith(dayId(m).slice(0,-2))).length;
   days.forEach((d,i)=>{
-    const id=dayId(d),n=dayN(id);if(n)cnt++;
+    const id=dayId(d),n=dayN(id);
     h+=`<button data-d="${id}" ${i?'':`style="grid-column-start:${d.getDay()+1}"`} class="${n?n<10?'l1':n<30?'l2':'l3':''}${id===today?' today':''}" aria-pressed="${id===(picked||today)}" aria-label="${d.getMonth()+1}月${d.getDate()}日 ${n?n+'枚':'記録なし'}" ${id>today?'disabled':''}>${d.getDate()}<small>${n||'&nbsp;'}</small></button>`;
   });
   $('days').innerHTML=h;if(foc)$('days').querySelector(`[data-d="${foc}"]`)?.focus();
   $('mname').textContent=`${y}年${mo+1}月`;$('mnext').disabled=month>=0;
   const s=streaks();
-  $('cal').classList.toggle('month',calOpen);$('cmon').hidden=$('stats').hidden=!calOpen;
+  $('cal').classList.toggle('month',calOpen);$('cmon').hidden=!calOpen;
   $('ctitle').textContent=calOpen?'学習カレンダー':'今週の学習';$('calmore').textContent=calOpen?'1週間に戻す':'1か月を見る';
-  $('cstreak').textContent=!calOpen&&s.now?`${s.now}日連続`:'';
   $('stats').innerHTML=[['連続学習',s.now,'日'],['最長記録',s.best,'日'],[`${mo+1}月の合計`,cnt,'日']].map(([t,n,u])=>`<div><dt>${t}</dt><dd><b>${n}</b> ${u}</dd></div>`).join('');
-  const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number);
-  const name=id===today?'今日':`${dm}月${dd}日`;
+  const id=picked||today,d=items.get(id),[,dm,dd]=id.slice(2).split('-').map(Number),name=id===today?'今日':`${dm}月${dd}日`;
+  $('dinfo').hidden=!calOpen;
   $('dinfo').textContent=d?.n?`${name}は${dayMsg(d)}`:name+(id===today?'はまだ勉強していません':'の記録はありません');
 }
 
