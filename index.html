@@ -905,7 +905,7 @@ on('dbody','click',e=>{const k=e.target.closest('[data-k]')?.dataset.k,x=k&&find
 submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').close()});
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-on('edel','click',()=>{const id=editing;askDel(`「${items.get(id)?.front||''}」を削除しますか？`,DELMSG,()=>{editing=null;$('dcard').close();removeAll([id],'カードを削除しました',15000);render()})});
+on('edel','click',()=>{const id=editing;askDel(`「${items.get(id)?.front||''}」を削除しますか？`,DELMSG,()=>{editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()})});
 function openFolder(id){const f=items.get(id);if(f?.type!=='folder')return;fEdit=id;fOrig=ffields(f);$('frename').value=fOrig.name;$('fdate').value=fOrig.exam;$('fsaved').textContent=HINT;popup('dfolder')}
 on('fedit','click',()=>openFolder(route().f));
 // ホームのフォルダは、長押し（マウスなら右クリック）でも編集を開く
@@ -924,7 +924,7 @@ $('folders').addEventListener('click',e=>{if(held){held=false;e.stopImmediatePro
 submit('fform',()=>{endFolder();$('dfolder').close()});
 on('fdel','click',()=>{
   const f=fEdit,n=cardsIn(f);
-  askDel(`フォルダ「${fname(f)}」を削除しますか？`,n.length?`中のカード${n.length}枚もいっしょに消えます。`:'カードは入っていません。',()=>{fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました',15000);up('')});
+  askDel(`フォルダ「${fname(f)}」を削除しますか？`,n.length?`中のカード${n.length}枚もいっしょに消えます。`:'カードは入っていません。',()=>{fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
 });
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
