@@ -10,7 +10,7 @@
 :root{color-scheme:light;--bg:#e2ccb5;--ink:#4a3528;--card:#fffaf3;--soft:#7b6352;--line:#eadccb;--main:#73513b;--on:#fffaf3;--red:#b04a38;--blue:#3d6b7a;--edge:#c9ab8c;--ring:#a3907f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%}html{overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
 main{max-width:960px;margin:auto;padding:24px 16px 96px}
 h1,h2,p{margin:0}h1{font-size:clamp(30px,7vw,44px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}h2{font-size:20px;font-weight:900}
@@ -45,7 +45,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #cards li+li{border-top:1px solid var(--line)}
 #cards button{width:100%;border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:4px 16px;font-weight:500}
 #cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
-#cards .st{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap}.st.ng{color:var(--red)!important}.st.ok{color:var(--blue)!important}
+#cards .st{align-self:start;justify-self:end;min-width:72px;padding:3px 10px;border-radius:99px;text-align:center;font-size:13px;line-height:1.4;font-weight:700;white-space:nowrap;background:#eadccb;color:var(--ink)}#cards .st.ng{background:var(--red);color:var(--on)}#cards .st.ok{background:var(--blue);color:var(--on)}
 #cards button:focus-visible{outline-offset:-3px}
 #cards small{color:var(--soft);font-size:13px;grid-column:1/-1}
 .empty{padding:32px 20px;text-align:center}
@@ -53,8 +53,12 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 /* 出題 */
 #quiz{min-height:100%;display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
 #quiz .bar{background:var(--edge)}#quiz .bar i{background:var(--ink)}
-#stage{flex:1;min-height:300px;max-height:520px;margin-left:12px;perspective:1600px;touch-action:pan-y;display:grid}
+#stage{flex:1;min-height:300px;max-height:520px;margin-left:12px;perspective:1600px;touch-action:pan-y;display:grid;position:relative}
 #flip{position:relative;transform-style:preserve-3d;transition:transform .35s;cursor:pointer;border-radius:18px}
+#stage.back{transition:transform .2s ease-out}
+#stage[data-s]::after{content:"わかる";position:absolute;z-index:1;top:52px;left:52px;padding:4px 18px;border:3px solid;border-radius:12px;background:var(--card);color:var(--blue);font-size:20px;font-weight:900;white-space:nowrap}
+#stage[data-s=ng]::after{content:"わからない";color:var(--red);left:auto;right:20px}#stage[data-s=wait]::after{content:"先に答えを見てね";color:var(--soft)}
+#stage.sure[data-s=ok]::after{background:var(--blue);color:var(--on)}#stage.sure[data-s=ng]::after{background:var(--red);color:var(--on)}
 #flip.on{transform:rotateX(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;padding:18px 24px 18px 56px}
 .face.b{transform:rotateX(180deg)}
@@ -80,11 +84,11 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
 .seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-#quit,#undo{margin-left:-8px}
+#undo{margin-left:-8px}#quiz{padding-top:10px}
 #folder{padding-top:0}#fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 8px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
-#back{flex:none;position:relative;height:34px;min-height:0;padding:0 14px;border-radius:9px;font-size:15px;line-height:1.2;border:0;background:#8f6c53;color:var(--on)}#back::after{content:"";position:absolute;inset:-8px -12px}#fbarname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
+.pill{flex:none;position:relative;height:34px;min-height:0;padding:0 14px;border-radius:9px;font-size:15px;line-height:1.2;border:0;background:#8f6c53;color:var(--on)}.pill::after{content:"";position:absolute;inset:-8px -12px}#fbarname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
 #fbar.on{box-shadow:0 2px 0 var(--edge)}#fbar.on #fbarname{visibility:visible}
-@media(hover:none){.note.push{display:none}}
+@media(hover:none){.note.push{display:none}}@media(hover:hover){.note.touch{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
 .chips button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
@@ -148,7 +152,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </main>
 
 <main id="folder" hidden>
-  <div id="fbar"><button id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b></div>
+  <div id="fbar"><button class="pill" id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b></div>
   <h1 id="ftitle"></h1>
   <p id="fstat"></p>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
@@ -160,12 +164,12 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </main>
 
 <main id="quiz" hidden>
-  <div class="row"><button class="txt" id="quit">やめる</button><span id="qname"></span><b class="push" id="qpos"></b></div>
+  <div class="row"><button class="pill" id="quit">← やめる</button><span id="qname"></span><b class="push" id="qpos"></b></div>
   <div class="bar"><i id="qbar"></i></div>
   <div id="stage"></div>
   <div class="ans"><button class="go" id="show">答えを見る</button><button id="ng">わからない</button><button id="ok">わかる</button></div>
   <div class="row"><button class="txt" id="undo">1枚戻る</button><button class="push" id="turn"></button></div>
-  <div class="row"><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span></div>
+  <div class="row"><span class="note push">キー操作：スペースでめくる、← わからない、→ わかる</span><span class="note touch">答えを見たあとは、右にスワイプで「わかる」、左で「わからない」</span></div>
 </main>
 
 <main id="result" hidden>
@@ -402,7 +406,22 @@ const route=()=>{
   if(h.startsWith('f-')){const f=h.slice(2);if(f==='all'||items.get(f)?.type==='folder')return{v:'folder',f}}
   return{v:'home'};
 };
-const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+/* 画面は ホーム → フォルダ → 出題 の階層。進むときだけ履歴に積み、戻るときは積んだ分を戻す。
+   こうしておくと、ブラウザの「戻る」スワイプでも必ず1つ上の画面に戻る */
+const here=()=>location.hash.slice(1);
+let at=here(),trail=[],replacing=false,backTimer=0;
+const go=h=>{if(here()===h)render();else location.hash=h};
+function up(h){
+  const was=here(),swap=()=>{replacing=true;location.replace('#'+h)};
+  if(was===h)return render();
+  if(trail.at(-1)!==h)return swap();
+  history.back();clearTimeout(backTimer);backTimer=setTimeout(()=>{if(here()===was)swap()},400);   // 履歴で戻れない環境では置き換える
+}
+function moved(){
+  const h=here();clearTimeout(backTimer);
+  if(replacing)replacing=false;else if(trail.at(-1)===h)trail.pop();else if(h!==at)trail.push(at);
+  at=h;
+}
 function render(){
   if(!ready)return;
   const r=route();
@@ -479,7 +498,7 @@ function mixCards(keys){
 }
 const mark=(id,sid,last)=>write(id,'patch',{subs:subsOf(items.get(id)).map(x=>x.id===sid?{...x,last}:x)});
 function begin(ids,dir,f,tags=[]){
-  quiz={ids,dir,f,tags,i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
+  quiz={ids,dir,f,tags,from:here()==='quiz'?quiz?.from:here(),i:0,flip:false,log:[],rev:ids.map(()=>dir==='bf'||dir==='mix'&&Math.random()<.5)};
   go('quiz');
 }
 function drawQuiz(){
@@ -572,7 +591,7 @@ function lackQ(box){const x=rawSubs(box).find(x=>!x.q&&x.a);if(x)x.el.focus();re
 const on=(id,ev,fn)=>$(id).addEventListener(ev,fn);
 const submit=(id,fn)=>on(id,'submit',e=>{e.preventDefault();fn()});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-addEventListener('hashchange',()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()});
+addEventListener('hashchange',()=>{moved();document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()});
 
 on('playall','click',()=>openPlay('all'));
 on('seeall','click',()=>go('f-all'));
@@ -582,7 +601,7 @@ on('days','click',e=>{const b=e.target.closest('[data-d]');if(b){picked=b.datase
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
-on('back','click',()=>go(''));
+on('back','click',()=>up(''));
 // 見出しが隠れたら、戻るボタンの横にフォルダ名を出す
 const headSeen=new IntersectionObserver(([e])=>$('fbar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-64px 0px 0px'});
 headSeen.observe($('ftitle'));
@@ -688,7 +707,7 @@ addEventListener('pagehide',flush);document.addEventListener('visibilitychange',
 on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
 on('fedit','click',()=>{fEdit=route().f;$('frename').value=fOrig=fname(fEdit);$('fsaved').textContent=HINT;popup('dfolder')});
 submit('fform',()=>{endFolder();$('dfolder').close()});
-on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
+on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
   const m=l.match(/^([^\t]*)\t(.*?)(?:\t(#.*))?$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
@@ -765,16 +784,45 @@ submit('rform',()=>{if(!loaded)return;const b=loaded,m=new FormData($('rform')).
 
 on('pform','change',()=>{ls.set(KEY+'-opt',opts());drawPlay()});
 submit('pform',()=>{const o=opts();let ids=shuffle(pool(o).map(c=>c.id));if(+o.max)ids=ids.slice(0,+o.max);if(!ids.length)return;$('dplay').close();if(o.sub!=='0')ids=ids.flatMap(expand);begin(ids,o.dir,playF,[...playT])});
-const leave=()=>go(quiz.f==='all'?'':'f-'+quiz.f);
+const leave=()=>up(quiz.from??(quiz.f==='all'?'':'f-'+quiz.f));
 on('quit','click',leave);on('done','click',leave);
 on('show','click',flip);on('ng','click',()=>answer(false));on('ok','click',()=>answer(true));on('undo','click',undo);on('turn','click',turn);
 on('again','click',()=>begin(mixCards(missedIds()),quiz.dir,quiz.f,quiz.tags));
 on('redo','click',()=>begin(mixCards(quiz.ids.filter(find)),quiz.dir,quiz.f,quiz.tags));
-let sx=null,swiped=false;
-on('stage','pointerdown',e=>{sx=e.clientX;swiped=false});
-on('stage','pointerup',e=>{const d=sx===null?0:e.clientX-sx;sx=null;if(Math.abs(d)>70&&quiz.flip&&e.pointerType!=='mouse'){swiped=true;answer(d>0)}});
-on('stage','pointercancel',()=>sx=null);
-on('stage','click',()=>{if(swiped){swiped=false;return}if(!String(getSelection()))flip()});
+/* スワイプ：カードが指についてきて、十分動かして離すと答えになる。足りなければ元の位置に戻る */
+let drag=null,swiped=false;
+const stage=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)');
+function settle(tf=''){stage.classList.add('back');stage.classList.remove('sure');stage.style.transform=tf;if(!tf)delete stage.dataset.s}
+on('stage','pointerdown',e=>{
+  swiped=false;
+  // 画面の端から始めたスワイプは、ブラウザの「戻る」にまかせる
+  if(!e.isPrimary||e.pointerType==='mouse'||stage.dataset.fly||e.clientX<24||e.clientX>innerWidth-24)return;
+  drag={x:e.clientX,y:e.clientY,t:e.timeStamp,on:false};
+});
+on('stage','pointermove',e=>{
+  if(!drag||!e.isPrimary)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.2)return;drag.on=swiped=true;stage.classList.remove('back')}
+  const f=quiz.flip;
+  stage.style.transform=f?`translateX(${dx}px) rotate(${dx/30}deg)`:`translateX(${dx*.15}px)`;
+  stage.dataset.s=!f?'wait':dx>0?'ok':'ng';
+  stage.classList.toggle('sure',f&&Math.abs(dx)>90);
+});
+// 横スワイプ中はブラウザのスクロール処理を止める。止めないと、はじいた直後のタップが無視されることがある
+stage.addEventListener('touchmove',e=>{if(drag?.on&&e.cancelable)e.preventDefault()},{passive:false});
+on('stage','pointerup',e=>{
+  const d=drag;drag=null;if(!d?.on)return;
+  const dx=e.clientX-d.x,quick=Math.abs(dx)>45&&Math.abs(dx)/(e.timeStamp-d.t||1)>.5;
+  if(!quiz.flip||Math.abs(dx)<=90&&!quick)return settle();
+  const i=quiz.i,done=()=>{
+    delete stage.dataset.fly;delete stage.dataset.s;stage.classList.remove('back');stage.style.transform='';
+    if(quiz.i===i&&quiz.flip&&here()==='quiz')answer(dx>0);
+  };
+  if(calm.matches)return done();
+  stage.dataset.fly=1;stage.dataset.s=dx>0?'ok':'ng';settle(`translateX(${dx>0?'':'-'}120vw) rotate(${dx>0?'':'-'}12deg)`);setTimeout(done,190);
+});
+on('stage','pointercancel',()=>{if(drag?.on)settle();drag=null});
+on('stage','click',()=>{if(swiped){swiped=false;return}if(stage.dataset.fly)return;if(!String(getSelection()))flip()});
 addEventListener('keydown',e=>{
   if($('quiz').hidden||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
   if(e.key===' '&&!e.target.closest('button')||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();flip()}
