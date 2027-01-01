@@ -117,7 +117,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .exam{font-size:14px;font-weight:700;line-height:1.5}.exam b{margin:0 2px;font-size:19px;font-weight:900}#fexam{margin-top:10px}#fexam:empty{display:none}#fdate{-webkit-appearance:none;appearance:none;text-align:left}#fdate::-webkit-date-and-time-value{text-align:left}
 #cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
-#allrow{margin:26px 0 0}#fempty{margin-top:8px}
+#fempty{margin-top:8px}
 #stats{margin:0;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}#stats div+div{border-left:2px solid var(--line)}#stats dt{font-size:13px;font-weight:700;white-space:nowrap}#stats dd{margin:0;font-size:14px;font-weight:700;line-height:1.3}#stats dd b{font-size:24px;font-weight:900}
 .dmsg{font-size:21px;font-weight:900;line-height:1.4}#dbody{display:grid;gap:12px}#dbody .sum{margin:0;font-size:14px}#dbody h3{display:flex;align-items:center;gap:7px;margin:10px 0 0;font-size:16px;font-weight:900}#dbody h3 i{width:12px;height:12px;border-radius:50%;background:var(--blue)}#dbody h3 i.ng{background:var(--red)}
 #dbody ul{list-style:none;margin:-4px 0 0;padding:0}#dbody li{border-top:1px solid var(--line);overflow-wrap:anywhere}#dbody li button{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;position:relative;width:100%;padding:8px 24px 8px 0;border:0;border-radius:0;text-align:left;font-weight:500}#dbody li button::after{content:"";position:absolute;right:6px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #8f6c53;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}#dbody li button span{font-size:15px}#dbody li button small{margin-left:auto;color:var(--soft);font-size:13px;font-weight:700}
@@ -167,7 +167,6 @@ body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:no
   <div class="fhead"><h2>フォルダ</h2><form id="fadd"><input id="fname" aria-label="新しいフォルダの名前" placeholder="新しいフォルダ名" maxlength="60" autocomplete="off" required><button class="go">作る</button></form></div>
   <p id="fempty">「英単語」「歴史」など、上の欄に名前を入れて最初のフォルダを作ってください。</p>
   <ul id="folders"></ul>
-  <div class="tools" id="allrow"><button class="go big" id="playall">全部から出題</button><button class="big" id="seeall">すべてのカード</button></div>
   <section id="tags">
     <div class="row"><h2>タグから出題</h2><button class="txt push" id="topen">タグを編集</button></div>
     <div class="chips" id="taglist"></div>
@@ -400,7 +399,7 @@ const hash=c=>tagsOf(c).map(t=>'#'+t).join(' ');
 const tally=cs=>{const m=new Map();for(const c of cs)for(const t of tagsOf(c))m.set(t,(m.get(t)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'))};
 const list=t=>[...items].filter(([,v])=>v.type===t).map(([id,v])=>({...v,id})).sort(byAt);
 const cardsIn=f=>list('card').filter(c=>f==='all'||c.folder===f);
-const fname=f=>f==='all'?'すべてのカード':items.get(f)?.name||'';
+const fname=f=>f==='all'?'すべて':items.get(f)?.name||'';
 const addCard=(folder,front,back,tags,i=0,subs=[])=>write(newId(),'set',{type:'card',folder,front,back,tags,...(subs.length?{subs}:{}),at:Date.now()+i/1000,ok:0,ng:0,last:null});
 
 /* ---------- 復習の予定 ----------
@@ -537,12 +536,13 @@ function mix(cs,head){
 }
 function drawHome(){
   const cs=list('card'),fs=list('folder');
-  $('fempty').hidden=!!fs.length;$('allrow').hidden=!cs.length;
+  $('fempty').hidden=!!fs.length;
   drawToday();drawCal();
   const tg=tally(cs);$('tags').hidden=!tg.length;chips('taglist',tg);
   const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
-  $('folders').innerHTML=fs.map(f=>{
-    const c=cs.filter(c=>c.folder===f.id);
+  // フォルダが2つ以上あるときは、最後に全部をまとめた「すべて」を出す
+  $('folders').innerHTML=(fs.length>1&&cs.length?[...fs,{id:'all',name:fname('all')}]:fs).map(f=>{
+    const c=cardsIn(f.id);
     return`<li><button class="paper ringed" data-f="${esc(f.id)}"><span class="fh"><b>${esc(f.name)}</b>${c.length?`<span>${c.length}</span>`:''}</span>${c.length?mix(c,''):'<span class="note">まだカードがありません</span>'}${examLine(f.id)}</button></li>`}).join('');
 }
 function options(sel,cur){
@@ -737,8 +737,6 @@ addEventListener('focusin',e=>{
 addEventListener('focusout',e=>{const d=e.target.closest?.('dialog');if(d)setTimeout(()=>{if(!d.contains(document.activeElement)||!isField(document.activeElement))d.classList.remove('typing')},400)});
 addEventListener('hashchange',()=>{moved();document.querySelectorAll('dialog[open]').forEach(d=>d.close());render()});
 
-on('playall','click',()=>openPlay('all'));
-on('seeall','click',()=>go('f-all'));
 on('calmore','click',()=>{calOpen=!calOpen;month=0;picked=null;drawCal()});
 const shift=n=>{month+=n;picked=null;drawCal()};
 on('mprev','click',()=>shift(-1));on('mnext','click',()=>shift(1));
@@ -911,12 +909,12 @@ const unhold=()=>{if(hold1){clearTimeout(hold1.t);hold1.b.classList.remove('hold
 const holdOpen=id=>{unhold();held=true;if(!$('dfolder').open)openFolder(id)};
 on('folders','pointerdown',e=>{
   held=false;unhold();const b=e.target.closest('[data-f]');
-  if(!b||!e.isPrimary||e.button)return;
+  if(!b||b.dataset.f==='all'||!e.isPrimary||e.button)return;
   b.classList.add('hold');hold1={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>holdOpen(b.dataset.f),500)};
 });
 on('folders','pointermove',e=>{if(hold1&&Math.hypot(e.clientX-hold1.x,e.clientY-hold1.y)>10)unhold()});
 for(const t of['pointerup','pointercancel','pointerleave'])on('folders',t,unhold);
-on('folders','contextmenu',e=>{const b=e.target.closest('[data-f]');if(b){e.preventDefault();holdOpen(b.dataset.f)}});
+on('folders','contextmenu',e=>{const b=e.target.closest('[data-f]');if(b){e.preventDefault();if(b.dataset.f!=='all')holdOpen(b.dataset.f)}});
 $('folders').addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);   // 長押しで指を離したときは、フォルダに入らない
 submit('fform',()=>{endFolder();$('dfolder').close()});
 on('fdel','click',()=>{const f=fEdit,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
