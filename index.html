@@ -80,7 +80,10 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
 .seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
 .seg input:checked+span{background:var(--main);color:var(--on);border-color:var(--main)}.seg input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
-#back,#quit,#undo{margin-left:-8px}
+#quit,#undo{margin-left:-8px}
+#folder{padding-top:0}#fbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;margin:0 -16px 8px;padding:max(10px,env(safe-area-inset-top,0px)) 16px 10px;background:var(--bg)}
+#back{flex:none;background:var(--card);padding-inline:16px}#fbarname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;visibility:hidden}
+#fbar.on{box-shadow:0 2px 0 var(--edge)}#fbar.on #fbarname{visibility:visible}
 @media(hover:none){.note.push{display:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;padding:4px 14px;border-color:var(--edge);background:var(--card);font-size:15px;overflow-wrap:anywhere}
@@ -145,7 +148,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </main>
 
 <main id="folder" hidden>
-  <button class="txt" id="back">← フォルダ一覧</button>
+  <div id="fbar"><button id="back" aria-label="フォルダ一覧に戻る">← 戻る</button><b id="fbarname" aria-hidden="true"></b></div>
   <h1 id="ftitle"></h1>
   <p id="fstat"></p>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
@@ -439,7 +442,7 @@ function drawFolder(f){
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
   chips('tagf',tg,t=>t===tagF);drawPick();
   const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)+subsOf(c).map(x=>'\n'+x.q+'\n'+x.a).join('')).toLowerCase().includes(q))).reverse();
-  $('ftitle').textContent=fname(f);
+  $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
   $('bulk').hidden=$('fedit').hidden=f==='all';
@@ -580,6 +583,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
 on('folders','click',e=>{const b=e.target.closest('[data-f]');if(b)go('f-'+b.dataset.f)});
 submit('fadd',()=>{const name=$('fname').value.trim();if(!name)return;const id=newId();write(id,'set',{type:'folder',name,at:Date.now()});$('fname').value='';go('f-'+id)});
 on('back','click',()=>go(''));
+// 見出しが隠れたら、戻るボタンの横にフォルダ名を出す
+const headSeen=new IntersectionObserver(([e])=>$('fbar').classList.toggle('on',!e.isIntersecting),{rootMargin:'-64px 0px 0px'});
+headSeen.observe($('ftitle'));
 on('play','click',()=>openPlay(route().f,tagF));
 const onTag=(box,fn)=>on(box,'click',e=>{const b=e.target.closest('[data-t]');if(b)fn(b.dataset.t)});
 onTag('taglist',t=>openPlay('all',t));
