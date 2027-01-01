@@ -41,14 +41,12 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 .links{margin-left:-8px;gap:2px 10px}
 .lhead{margin:24px 0 12px}.lhead input{flex:1 1 200px;width:auto}
-#cards{list-style:none;margin:0;padding:0;overflow:hidden}
-#cards li+li{border-top:2px solid var(--edge)}
-#cards button{width:100%;border:0;border-radius:0;text-align:left;padding:14px 16px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
+#cards{list-style:none;margin:0;padding:0 0 0 12px;display:grid;gap:16px}
+#cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
 #cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
 #cards b{font-size:18px;font-weight:900;line-height:1.45}
 #cards .bk{padding-left:16px;border-left:2px dashed #d9c3aa;font-size:15px;line-height:1.6}#cards .bk.no{color:var(--soft)}
 #cards .st{align-self:start;justify-self:end;min-width:72px;padding:3px 10px;border-radius:99px;text-align:center;font-size:13px;line-height:1.4;font-weight:700;white-space:nowrap;background:#eadccb;color:var(--ink)}#cards .st.ng{background:var(--red);color:var(--on)}#cards .st.ok{background:var(--blue);color:var(--on)}
-#cards button:focus-visible{outline-offset:-3px}
 #cards small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--soft);font-size:13px;font-weight:700}
 #cards i{font-style:normal;font-size:14px;line-height:1.4;padding:2px 10px;border:1.5px solid #b08d6e;border-radius:7px;background:#f8ecdd;color:var(--main);overflow-wrap:anywhere}
 .empty{padding:32px 20px;text-align:center}
@@ -162,7 +160,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
   <div class="row lhead"><h2>カード</h2><input id="search" type="search" aria-label="カードを検索" placeholder="単語・説明・タグで検索"></div>
   <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
-  <ul id="cards" class="paper"></ul>
+  <ul id="cards"></ul>
   <button id="more">もっと見る</button>
 </main>
 
@@ -470,8 +468,8 @@ function drawFolder(f){
   $('bulk').hidden=$('fedit').hidden=f==='all';
   $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
-  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
-    ||`<li class="empty">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
+  $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button class="paper ringed" data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
+    ||`<li class="empty paper">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
   $('more').hidden=cs.length<=shown;
 }
 
