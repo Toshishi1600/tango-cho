@@ -73,6 +73,8 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 dialog{border:0;border-radius:18px;padding:22px;width:min(500px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#4a3528aa}
 dialog form{display:grid;gap:16px}
+.ehead{position:sticky;top:-22px;margin:-22px -22px 0;padding:16px 22px 10px;background:var(--card);z-index:1;flex-wrap:nowrap}
+.check{flex:none;width:56px;height:56px;padding:0;border-radius:50%;font-size:26px;line-height:1}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
 .seg{position:relative}.seg input{position:absolute;opacity:0;inset:0;min-height:0;height:100%;cursor:pointer}
 .seg span{display:block;margin:0;padding:9px 14px;border:2px solid var(--line);border-radius:10px;font-weight:700;font-size:15px}
@@ -188,19 +190,19 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </form></dialog>
 
 <dialog id="dcard" aria-labelledby="dct"><form id="eform">
-  <h2 id="dct">カードを編集</h2>
-  <label>表（単語）<input id="efront" maxlength="500" autocomplete="off" required></label>
+  <div class="row ehead"><div><h2 id="dct">カードを編集</h2><p class="note" id="esaved" role="status"></p></div><button class="go check push" aria-label="完了">✓</button></div>
+  <label>表（単語）<input id="efront" maxlength="500" autocomplete="off"></label>
   <label>裏（説明）<textarea id="eback" rows="5" maxlength="5000"></textarea></label>
   <label>タグ（スペースで区切る）<input id="etags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="etagbox"></div>
   <label>フォルダ<select id="efolder"></select></label>
-  <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="edel">カードを削除</button></div>
+  <div class="row"><button type="button" class="txt del push" id="edel">カードを削除</button></div>
 </form></dialog>
 
 <dialog id="dfolder" aria-labelledby="dft"><form id="fform">
-  <h2 id="dft">フォルダを編集</h2>
-  <label>名前<input id="frename" maxlength="60" autocomplete="off" required></label>
-  <div class="row"><button class="go">保存</button><button type="button" class="txt" data-close>やめる</button><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
+  <div class="row ehead"><div><h2 id="dft">フォルダを編集</h2><p class="note" id="fsaved" role="status"></p></div><button class="go check push" aria-label="完了">✓</button></div>
+  <label>名前<input id="frename" maxlength="60" autocomplete="off"></label>
+  <div class="row"><button type="button" class="txt del push" id="fdel">フォルダを削除</button></div>
 </form></dialog>
 
 <dialog id="dtag" aria-labelledby="dgt"><form id="tform">
@@ -287,6 +289,7 @@ function pump(){
     pending.delete(id);busy.set(id,w);
     send(id,w).then(()=>applyOp(server,id,w),e=>{
       toast(e?.code==='quota_exceeded'?'保存できる量がいっぱいです。カードを減らしてください':'保存できませんでした。もう一度試してください');
+      $('esaved').textContent=$('fsaved').textContent='保存できませんでした';
       busy.delete(id);rebuild();render();
     }).finally(()=>{busy.delete(id);pump()});
   }
@@ -536,7 +539,7 @@ onTag('otags',t=>{playT.has(t)?playT.delete(t):playT.add(t);for(const b of $('ot
 onTag('tagf',t=>{tagF=tagF===t?null:t;shown=100;render()});
 for(const[i,box]of PICK){
   on(i,'input',drawPick);
-  onTag(box,t=>{const c=toTags($(i).value);$(i).value=(c.includes(t)?c.filter(x=>x!==t):[...c,t]).join(' ');drawPick()});
+  onTag(box,t=>{const c=toTags($(i).value);$(i).value=(c.includes(t)?c.filter(x=>x!==t):[...c,t]).join(' ');drawPick();if(i==='etags')saveEdit()});
 }
 on('topen','click',()=>{$('tsel').innerHTML=tally(list('card')).map(([t,n])=>`<option value="${esc(t)}">#${esc(t)}（${n}枚）</option>`).join('');$('tname').value=$('tsel').value;$('dtag').showModal()});
 on('tsel','change',()=>$('tname').value=$('tsel').value);
@@ -558,14 +561,48 @@ on('search','input',()=>{shown=100;render()});
 on('more','click',()=>{shown+=100;render()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
-  editing=b.dataset.c;const c=items.get(editing);
+  editing=b.dataset.c;const c=items.get(editing);orig=fields(c);$('esaved').textContent=HINT;
   $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');drawPick();options($('efolder'),c.folder);$('dcard').showModal();
 });
-submit('eform',()=>{const front=$('efront').value.trim();if(!front)return;if(items.has(editing))write(editing,'patch',{front,back:$('eback').value.trim(),tags:toTags($('etags').value),folder:$('efolder').value});$('dcard').close();render()});
-on('edel','click',()=>{$('dcard').close();removeAll([editing],'カードを削除しました');render()});
-on('fedit','click',()=>{$('frename').value=fname(route().f);$('dfolder').showModal()});
-submit('fform',()=>{const name=$('frename').value.trim();if(!name)return;write(route().f,'patch',{name});$('dfolder').close();render()});
-on('fdel','click',()=>{const f=route().f,n=cardsIn(f);$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
+/* 編集は自動保存。欄から離れたとき、タグを選んだとき、閉じたとき、アプリを離れたときに、変わった項目だけ書き込む */
+const HINT='自動で保存されます';
+const diff=(a,b)=>Object.fromEntries(Object.entries(b).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(a[k])));
+const fields=c=>({front:c.front,back:c.back,tags:tagsOf(c),folder:c.folder});
+let orig=null,fEdit=null,fOrig='';
+function saveEdit(){
+  const c=items.get(editing);if(!c)return;
+  const front=$('efront').value.trim();
+  const d=diff(fields(c),{front:front||c.front,back:$('eback').value.trim(),tags:toTags($('etags').value),folder:$('efolder').value||c.folder});
+  if(Object.keys(d).length){write(editing,'patch',d);render()}
+  $('esaved').textContent=!front?'単語が空なので、元の単語のままです':Object.keys(diff(orig,fields(items.get(editing)))).length?'保存しました':HINT;
+}
+function endEdit(){
+  if(!editing)return;
+  saveEdit();
+  const id=editing,o=orig,c=items.get(id),empty=!$('efront').value.trim();editing=null;
+  if(c&&Object.keys(diff(o,fields(c))).length)toast(empty?'単語は元のまま、ほかを保存しました':'保存しました','元に戻す',()=>{if(items.has(id))write(id,'patch',items.has(o.folder)?o:{...o,folder:items.get(id).folder});render()});
+  else if(empty)toast('単語が空だったので、元のままにしました');
+}
+function saveFolder(){
+  const f=items.get(fEdit),name=$('frename').value.trim();if(!f)return;
+  if(name&&name!==f.name){write(fEdit,'patch',{name});render()}
+  $('fsaved').textContent=!name?'名前が空なので、元の名前のままです':name!==fOrig?'保存しました':HINT;
+}
+function endFolder(){
+  if(!fEdit)return;
+  saveFolder();
+  const id=fEdit,o=fOrig;fEdit=null;
+  if(items.has(id)&&items.get(id).name!==o)toast('保存しました','元に戻す',()=>{if(items.has(id))write(id,'patch',{name:o});render()});
+}
+const flush=()=>{if(editing)saveEdit();if(fEdit)saveFolder()};
+on('eform','change',saveEdit);on('dcard','close',endEdit);
+submit('eform',()=>{endEdit();$('dcard').close()});
+on('fform','change',saveFolder);on('dfolder','close',endFolder);
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
+on('fedit','click',()=>{fEdit=route().f;$('frename').value=fOrig=fname(fEdit);$('fsaved').textContent=HINT;$('dfolder').showModal()});
+submit('fform',()=>{endFolder();$('dfolder').close()});
+on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
   const m=l.match(/^([^\t]*)\t(.*?)(?:\t(#.*))?$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
