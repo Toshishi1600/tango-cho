@@ -108,7 +108,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #tags{margin-top:36px}#tags .chips{margin-top:14px}
 #otag{max-height:160px;overflow-y:auto}
 #today{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px}#today>div{flex:1;min-width:0}#today .go{flex:none}.thead{display:flex;align-items:center;gap:10px}.thead h2{flex:none}#tfrom{flex:0 1 auto;min-width:0;width:auto;max-width:190px;height:34px;min-height:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700;text-overflow:ellipsis}#tmsg{font-size:14px;font-weight:700}#tmsg b{margin-right:2px;font-size:26px;font-weight:900;line-height:1.2}
-.exam{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;font-size:14px;font-weight:700;line-height:1.5}.exam b{margin:0 2px;font-size:19px;font-weight:900}.exam>span{color:var(--soft)}#fexam{margin-top:10px}#fexam:empty{display:none}#fdate{-webkit-appearance:none;appearance:none;text-align:left}#fdate::-webkit-date-and-time-value{text-align:left}
+.exam{font-size:14px;font-weight:700;line-height:1.5}.exam b{margin:0 2px;font-size:19px;font-weight:900}#fexam{margin-top:10px}#fexam:empty{display:none}#fdate{-webkit-appearance:none;appearance:none;text-align:left}#fdate::-webkit-date-and-time-value{text-align:left}
 #cal{margin:16px 0 30px;padding:14px 16px 16px}.chead{gap:4px 12px;margin-bottom:6px}#calmore{font-size:14px}
 .cbody{display:grid;gap:12px 18px;align-items:start}.month .cbody{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
 #allrow{margin:26px 0 0}#fempty{margin-top:8px}
@@ -421,12 +421,12 @@ function drawToday(){
   $('tfrom').innerHTML=[{id:'all',name:'すべて'},...fs].map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('tfrom').value=f;
   $('tmsg').innerHTML=n?`<b>${n}</b>枚`:next?`今日の分はおわり！次は${jpMD(next)}に${l.filter(d=>d===next).length}枚`:'復習するカードはまだありません';
 }
-// 試験日までの日数と、1日に何枚おぼえれば間に合うか
-function examLine(f,cs){
+// 試験日までの日数
+function examLine(f){
   const e=items.get(f)?.exam;if(!isDate(e)||e<ymd())return'';
-  const days=Math.round((Date.parse(e)-Date.parse(ymd()))/864e5),rest=cs.filter(c=>state(c)!==1).length;
+  const days=Math.round((Date.parse(e)-Date.parse(ymd()))/864e5);
   if(!days)return'<span class="exam">今日が試験！がんばって！</span>';
-  return`<span class="exam"><strong>試験まであと<b>${days}</b>日</strong>${!cs.length?'':`<span>${rest?`1日${Math.ceil(rest/days)}枚おぼえれば間に合う`:'全部おぼえた！'}</span>`}</span>`;
+  return`<span class="exam">試験まであと<b>${days}</b>日</span>`;
 }
 
 /* ---------- 学習の記録 ---------- */
@@ -537,7 +537,7 @@ function drawHome(){
   const lb=ls.get(KEY+'-backup');$('blast').textContent=lb?`この端末での前回のバックアップ：${jpDate(lb)}`:'この端末では、まだバックアップしていません。';
   $('folders').innerHTML=fs.map(f=>{
     const c=cs.filter(c=>c.folder===f.id);
-    return`<li><button class="paper ringed" data-f="${esc(f.id)}"><span class="fh"><b>${esc(f.name)}</b>${c.length?`<span>${c.length}</span>`:''}</span>${c.length?mix(c,''):'<span class="note">まだカードがありません</span>'}${examLine(f.id,c)}</button></li>`}).join('');
+    return`<li><button class="paper ringed" data-f="${esc(f.id)}"><span class="fh"><b>${esc(f.name)}</b>${c.length?`<span>${c.length}</span>`:''}</span>${c.length?mix(c,''):'<span class="note">まだカードがありません</span>'}${examLine(f.id)}</button></li>`}).join('');
 }
 function options(sel,cur){
   const h=list('folder').map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
@@ -589,7 +589,7 @@ function drawFolder(f){
   $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').innerHTML=all.length?mix(all,`<span class="all">トータル<b>${all.length}</b></span>`):'';
-  $('fexam').innerHTML=examLine(f,all);
+  $('fexam').innerHTML=examLine(f);
   $('play').disabled=!all.length;
   $('fedit').disabled=f==='all';
   $('sopen').hidden=!all.length&&$('search').hidden;
