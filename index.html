@@ -96,7 +96,7 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 .mix{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}.mix i{min-width:6px}.mix i,.sum i{background:var(--wait)}.mix .ng,.sum .ng{background:var(--red)}.mix .ok,.sum .ok{background:var(--blue)}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 6px;margin-top:8px;font-size:15px;font-weight:700}.sum>span{white-space:nowrap}.sum b{margin:0 1px 0 3px;font-size:20px;font-weight:900}.sum .all{padding-right:8px;border-right:2px solid var(--edge)}.sum i{display:inline-block;width:11px;height:11px;margin-right:4px;border-radius:50%}
 #fstat:empty{display:none}#fstat{--wait:var(--card);margin-top:18px}
-#folders button{--wait:#dfcbb3}#folders .fh{display:flex;align-items:baseline;gap:12px}#folders .fh>b{flex:1;min-width:0}#folders .fh>span{flex:none;font-size:21px;line-height:1.2;font-weight:900}#folders .sum{justify-content:flex-start;gap:2px 14px;margin-top:0}
+#folders button{--wait:#dfcbb3;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .35s}#folders .hold{transform:scale(.97)}#folders .fh{display:flex;align-items:baseline;gap:12px}#folders .fh>b{flex:1;min-width:0}#folders .fh>span{flex:none;font-size:21px;line-height:1.2;font-weight:900}#folders .sum{justify-content:flex-start;gap:2px 14px;margin-top:0}
 /* 枚数が多いときは少し小さくして1行に収める */
 .sum.mid{font-size:14px}.sum.mid b{font-size:18px}.sum.many{font-size:12px;gap:2px 5px}.sum.many b{margin-left:2px;font-size:15px}.sum.many i{width:9px;height:9px;margin-right:3px}.sum.many .all{padding-right:5px}#folders .sum.many{gap:2px 10px}
 #fbar.on{box-shadow:0 2px 0 var(--edge)}#fbar.on #fbarname{visibility:visible}
@@ -889,9 +889,23 @@ submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').cl
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
-on('fedit','click',()=>{fEdit=route().f;fOrig=ffields(items.get(fEdit));$('frename').value=fOrig.name;$('fdate').value=fOrig.exam;$('fsaved').textContent=HINT;popup('dfolder')});
+function openFolder(id){const f=items.get(id);if(f?.type!=='folder')return;fEdit=id;fOrig=ffields(f);$('frename').value=fOrig.name;$('fdate').value=fOrig.exam;$('fsaved').textContent=HINT;popup('dfolder')}
+on('fedit','click',()=>openFolder(route().f));
+// ホームのフォルダは、長押し（マウスなら右クリック）でも編集を開く
+let hold1=null,held=false;
+const unhold=()=>{if(hold1){clearTimeout(hold1.t);hold1.b.classList.remove('hold');hold1=null}};
+const holdOpen=id=>{unhold();held=true;if(!$('dfolder').open)openFolder(id)};
+on('folders','pointerdown',e=>{
+  held=false;unhold();const b=e.target.closest('[data-f]');
+  if(!b||!e.isPrimary||e.button)return;
+  b.classList.add('hold');hold1={b,x:e.clientX,y:e.clientY,t:setTimeout(()=>holdOpen(b.dataset.f),500)};
+});
+on('folders','pointermove',e=>{if(hold1&&Math.hypot(e.clientX-hold1.x,e.clientY-hold1.y)>10)unhold()});
+for(const t of['pointerup','pointercancel','pointerleave'])on('folders',t,unhold);
+on('folders','contextmenu',e=>{const b=e.target.closest('[data-f]');if(b){e.preventDefault();holdOpen(b.dataset.f)}});
+$('folders').addEventListener('click',e=>{if(held){held=false;e.stopImmediatePropagation();e.preventDefault()}},true);   // 長押しで指を離したときは、フォルダに入らない
 submit('fform',()=>{endFolder();$('dfolder').close()});
-on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
+on('fdel','click',()=>{const f=fEdit,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');up('')});
 
 const parse=t=>t.split(/\r?\n/).map(l=>{
   const m=l.match(/^([^\t]*)\t(.*?)(?:\t(#.*))?$/)||l.match(/^([^,，]*)[,，](.*)$/)||[,l,''];
