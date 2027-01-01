@@ -40,7 +40,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 /* タグと並び順は同じ段。タグが多いときは折り返し、並び順は最後の段の右端 */
-#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#tagf button{min-height:36px;padding:2px 12px}
+#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#selbtn{min-height:36px;padding:2px 12px;border-radius:9px;font-size:15px}#tagf button{min-height:36px;padding:2px 12px}
 #sortrow{display:flex;align-items:center;gap:10px;margin-left:auto}#ccount{font-size:14px;font-weight:700}#ccount:empty{display:none}#sort{width:auto;height:36px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
 #cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
@@ -123,6 +123,12 @@ fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{
 #rmode{display:grid}#rmode .seg small{display:block;font-size:13px;font-weight:500}
 summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-content:center}
 #sync{position:fixed;top:0;left:0;right:0;background:var(--main);color:var(--on);text-align:center;font-size:14px;font-weight:700;padding:6px 16px;z-index:6}
+/* まとめて選ぶ */
+#cards.pick button{--ring:transparent}#cards.pick button::before{left:12px;width:26px;height:26px;margin-top:-13px;box-sizing:border-box;border:2px solid #8f6c53;background:var(--card);box-shadow:none}
+#cards.pick button[aria-pressed=true]{box-shadow:0 0 0 3px var(--main)}#cards.pick button[aria-pressed=true]::before{border-color:var(--main);background:var(--main) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffaf3' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13l5 5 9-11'/%3E%3C/svg%3E") center/18px no-repeat}
+#selbar{position:fixed;inset:auto 0 0;z-index:4;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--edge);box-shadow:0 -4px 14px #4a302726}#selbar>div{max-width:928px;margin:auto}#selbar .row{flex-wrap:nowrap;gap:4px 14px}#selbar .txt{padding-inline:4px}#seln{margin-right:auto;font-size:17px;font-weight:900}
+#selact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#selact button{padding:4px 2px;border-color:transparent;font-size:15px;background:#fffaf3;white-space:nowrap}#selact [data-st="0"]{background:var(--red);color:var(--on)}#selact [data-st="1"]{background:var(--blue);color:var(--on)}#selact #seldel{border-color:var(--red);background:none;color:var(--red)}
+body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:not([hidden])) #toast{bottom:140px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
 @media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards .bk{grid-column:1/-1;grid-row:2;padding:8px 0 0;border-left:0;border-top:2px dashed #d9c3aa}}
@@ -169,11 +175,15 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div id="fstat"></div>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div id="lhead"><div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
-  <div id="sortrow"><span id="ccount"></span><select id="sort" aria-label="並び順">
+  <div id="sortrow"><span id="ccount"></span><button id="selbtn">選ぶ</button><select id="sort" aria-label="並び順">
     <option value="state">ステータス順</option><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option>
   </select></div></div>
   <ul id="cards"></ul>
   <button id="more">もっと見る</button>
+  <div id="selbar" role="region" aria-label="選んだカードの操作" hidden><div>
+    <div class="row"><span id="seln" role="status"></span><button class="txt" id="selall"></button><button class="txt" id="selend">やめる</button></div>
+    <div id="selact"><button data-st="">まだ</button><button data-st="0">苦手</button><button data-st="1">おぼえた</button><button id="seldel">削除</button></div>
+  </div></div>
 </main>
 
 <main id="quiz" hidden>
@@ -245,6 +255,12 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <label>全部に付けるタグ（なくてもOK）<input id="btags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="btagbox"></div>
   <div class="row"><button class="go" id="bgo"></button><button type="button" class="txt" data-close>やめる</button></div>
+</form></dialog>
+
+<dialog id="dseldel" aria-labelledby="dsdt"><form id="sdform">
+  <h2 id="dsdt"></h2>
+  <p>追加問題や学習の記録もいっしょに消えます。</p>
+  <div class="row"><button class="go">削除する</button><button type="button" class="txt" data-close>やめる</button></div>
 </form></dialog>
 
 <dialog id="dback" aria-labelledby="dkt"><form method="dialog">
@@ -406,7 +422,7 @@ function drawCal(){
 }
 
 /* ---------- 画面 ---------- */
-let tagF=null,quiz=null,shown=100,editing=null,lastView='';
+let sel=null,found=[],tagF=null,quiz=null,shown=100,editing=null,lastView='';
 const route=()=>{
   const h=location.hash.slice(1);
   if(h==='quiz'&&quiz)return{v:quiz.i<quiz.ids.length?'quiz':'result'};
@@ -434,7 +450,7 @@ function render(){
   const r=route();
   for(const v of['loading','home','folder','quiz','result'])$(v).hidden=v!==r.v;
   const k=r.v+(r.f||'');
-  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')showSearch(false);tagF=null}
+  if(k!==lastView){lastView=k;scrollTo(0,0);shown=100;if(r.v==='folder')showSearch(false);tagF=sel=null}
   ({home:drawHome,folder:()=>drawFolder(r.f),quiz:drawQuiz,result:drawResult})[r.v]();
 }
 function mix(cs,head){
@@ -484,6 +500,15 @@ const sortBy=ls.get(KEY+'-sort');$('sort').value=Object.hasOwn(SORT,sortBy)?sort
 // 全角・半角、大文字・小文字、ひらがな・カタカナを区別しない
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶヽヾ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const has=(c,words)=>{const t=norm([c.front,c.back,hash(c),...subsOf(c).flatMap(x=>[x.q,x.a])].join('\n'));return words.every(w=>t.includes(w))};
+function drawSel(){
+  const n=sel?.size||0;
+  $('selbar').hidden=!sel;$('cards').classList.toggle('pick',!!sel);$('selbtn').style.visibility=sel?'hidden':'';
+  for(const b of document.querySelectorAll('#cards [data-c]'))if(sel)b.ariaPressed=sel.has(b.dataset.c);else b.removeAttribute('aria-pressed');
+  if(!sel)return;
+  $('seln').textContent=n?`${n}枚を選択中`:'カードをタップして選ぶ';
+  $('selall').textContent=n&&n===found.length?'全部はずす':'全部選ぶ';$('selall').disabled=!found.length;
+  for(const b of document.querySelectorAll('#selact button'))b.disabled=!n;
+}
 function drawFolder(f){
   const all=cardsIn(f),q=norm($('search').value).trim(),words=q.split(/\s+/);   // 空白（全角も）区切りは「全部ふくむ」
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
@@ -500,6 +525,8 @@ function drawFolder(f){
   $('cards').innerHTML=cs.slice(0,shown).map(c=>`<li><button class="paper ringed" data-c="${esc(c.id)}"><b>${esc(c.front)}</b><span class="bk${c.back?'':' no'}">${esc(c.back)||'説明なし'}</span><span class="st ${state(c)===1?'ok':state(c)===0?'ng':''}">${state(c)===1?'おぼえた':state(c)===0?'苦手':'まだ'}</span>${tagsOf(c).length||subsOf(c).length||f==='all'?`<small>${tagsOf(c).map(t=>`<i>#${esc(t)}</i>`).join('')}${subsOf(c).length?`<span>追加問題${subsOf(c).length}問</span>`:''}${f==='all'?`<span>${esc(fname(c.folder))}</span>`:''}</small>`:''}</button></li>`).join('')
     ||`<li class="empty paper">${q||tagF?'見つかりませんでした':'まだカードがありません。「カードを追加」から1枚目を作ってください。'}</li>`;
   $('more').hidden=cs.length<=shown;
+  found=cs.map(c=>c.id);if(sel)sel=new Set(found.filter(id=>sel.has(id)));   // 見えなくなったカードは選択から外す
+  drawSel();
 }
 
 /* ---------- 出題 ---------- */
@@ -593,10 +620,10 @@ function toast(msg,label,fn,ms=8000){
   s.textContent=msg;b.hidden=!label;b.textContent=label||'';b.onclick=()=>{$('toast').hidden=true;fn()};
   $('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,label?ms:3500);
 }
-function removeAll(ids,msg){
+function removeAll(ids,msg,ms){
   const old=ids.map(id=>[id,items.get(id)]).filter(x=>x[1]);
   batch(()=>{for(const[id]of old)write(id,'del')});
-  toast(msg,'元に戻す',()=>{batch(()=>{for(const[id,v]of old)write(id,'set',v)});render()});
+  toast(msg,'元に戻す',()=>{batch(()=>{for(const[id,v]of old)write(id,'set',v)});render()},ms);
 }
 /* 追加問題の入力欄（カード追加と編集で共通） */
 function addSub(box,x={id:newId(),q:'',a:''}){
@@ -687,8 +714,25 @@ on('search','input',()=>{shown=100;render();$('cards').scrollIntoView()});   // 
 on('search','keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')$('search').blur();else if(e.key==='Escape'){showSearch(false);render();$('sopen').focus()}});
 on('sort','change',()=>{ls.set(KEY+'-sort',$('sort').value);shown=100;render()});
 on('more','click',()=>{shown+=100;render()});
+const endSel=()=>{sel=null;drawSel()};
+on('selbtn','click',()=>{sel=new Set();drawSel()});
+on('selend','click',endSel);
+on('selall','click',()=>{sel=new Set(sel.size===found.length?[]:found);drawSel()});
+on('selact','click',e=>{
+  const b=e.target.closest('button');if(!b||!sel?.size)return;
+  if(b.id==='seldel'){$('dsdt').textContent=`${sel.size}枚のカードを削除しますか？`;return popup('dseldel')}
+  // 追加問題もふくめて、カード全体をその状態にそろえる
+  const v=b.dataset.st===''?null:+b.dataset.st,n=sel.size,old=[...sel].map(id=>items.get(id)&&[id,items.get(id)]).filter(x=>x&&state(x[1])!==v);
+  const put=f=>batch(()=>{for(const[id,c]of old)if(items.has(id))write(id,'patch',f(c))});
+  put(c=>({last:v,...(subsOf(c).length?{subs:subsOf(c).map(x=>({...x,last:v}))}:{})}));
+  sel=null;render();
+  toast(`${n}枚を「${b.textContent}」にしました`,'元に戻す',()=>{put(c=>({last:c.last??null,...(subsOf(c).length?{subs:subsOf(c)}:{})}));render()},15000);
+});
+submit('sdform',()=>{const ids=[...sel||[]];$('dseldel').close();sel=null;if(ids.length)removeAll(ids,`${ids.length}枚を削除しました`,15000);render()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sel&&!document.querySelector('dialog[open]')&&e.target.id!=='search')endSel()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
+  if(sel){const id=b.dataset.c;sel.delete(id)||sel.add(id);return drawSel()}
   editing=b.dataset.c;const c=items.get(editing);orig=fields(c);$('esaved').textContent=HINT;
   $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);popup('dcard');
 });
