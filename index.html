@@ -40,7 +40,8 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
 .links{margin-left:-8px;gap:2px 10px}
-#cards{list-style:none;margin:20px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
+#sortrow{display:flex;align-items:center;gap:8px;margin-top:18px}#ccount{margin-right:auto;font-size:14px;font-weight:700}#sortrow label{flex:none;font-size:13px}#sort{width:auto;height:34px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
+#cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
 #cards b,#cards span{overflow-wrap:anywhere;white-space:pre-wrap}
 #cards b{font-size:18px;font-weight:900;line-height:1.45}
@@ -160,6 +161,9 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
   <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button><button class="txt" id="fedit">フォルダを編集</button></div>
   <div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
+  <div id="sortrow"><span id="ccount"></span><label for="sort">並び順</label><select id="sort">
+    <option value="state">まだ→苦手→おぼえた</option><option value="new">作った順（新しい）</option><option value="old">作った順（古い）</option><option value="name">名前順</option>
+  </select></div>
   <ul id="cards"></ul>
   <button id="more">もっと見る</button>
 </main>
@@ -462,11 +466,21 @@ function showSearch(open){
   $('sopen').innerHTML=open?'閉じる':'<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.5 12.5 18 18"/></svg>検索';
   $('sopen').ariaExpanded=open;
 }
+// 並べ替え。同じ状態・同じ名前の中では新しいカードが先
+const SORT={
+  new:(a,b)=>byAt(b,a),
+  old:byAt,
+  state:(a,b)=>rank(a)-rank(b)||byAt(b,a),
+  name:(a,b)=>a.front.localeCompare(b.front,'ja',{numeric:true})||byAt(b,a),
+};
+const rank=c=>({null:0,0:1,1:2})[state(c)];
+const sortBy=ls.get(KEY+'-sort');$('sort').value=Object.hasOwn(SORT,sortBy)?sortBy:'state';
 function drawFolder(f){
   const all=cardsIn(f),q=$('search').value.trim().toLowerCase();
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
   chips('tagf',tg,t=>t===tagF);drawPick();
-  const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)+subsOf(c).map(x=>'\n'+x.q+'\n'+x.a).join('')).toLowerCase().includes(q))).reverse();
+  const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)+subsOf(c).map(x=>'\n'+x.q+'\n'+x.a).join('')).toLowerCase().includes(q))).sort(SORT[$('sort').value]);
+  $('sortrow').hidden=all.length<2;$('ccount').textContent=q||tagF?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
   $('play').disabled=$('copy').disabled=!all.length;
@@ -662,6 +676,7 @@ for(const[t,f]of[['cback','cadd'],['eback','eform']])on(t,'keydown',e=>{if(e.key
 on('sopen','click',()=>{const open=$('search').hidden;showSearch(open);if(open)$('search').focus({preventScroll:true});shown=100;render()});
 on('search','input',()=>{shown=100;render();$('cards').scrollIntoView()});   // 結果の先頭を見せる
 on('search','keydown',e=>{if(e.isComposing)return;if(e.key==='Enter')$('search').blur();else if(e.key==='Escape'){showSearch(false);render();$('sopen').focus()}});
+on('sort','change',()=>{ls.set(KEY+'-sort',$('sort').value);shown=100;render()});
 on('more','click',()=>{shown+=100;render()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
