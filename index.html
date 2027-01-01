@@ -712,12 +712,12 @@ function addSub(box,x={id:newId(),q:'',a:''}){
   $(box).firstElementChild.append(d);$(box).lastElementChild.hidden=$(box).querySelectorAll('.sub').length>=20;return q;
 }
 const setSubs=(box,l)=>{$(box).firstElementChild.replaceChildren();$(box).lastElementChild.hidden=false;l.forEach(x=>addSub(box,x));drawTpl(box)};
-// ひな形：決まった問題文のあとに、自分がほかのカードで使った問題文をよく使う順に並べる
+// ひな形：決まった問題文のあとに、自分で書いた問題文のうち、最後に足したものを1つだけ並べる（id は作った時刻の順に並ぶ）
 const TPL=['対策方法は？','原因は？','似た用語との違いは？'],NOTPL=['具体例は？','仕組みは？'];   // NOTPL は使っていてもひな形に出さない
 function drawTpl(box){
-  const used=new Map(),cur=rawSubs(box).map(x=>x.q);
-  for(const c of list('card'))for(const x of subsOf(c))if(!TPL.includes(x.q)&&!NOTPL.includes(x.q)&&x.q.length<=30)used.set(x.q,(used.get(x.q)||0)+1);
-  const all=[...TPL,...[...used].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])];
+  const cur=rawSubs(box).map(x=>x.q);
+  const mine=list('card').flatMap(subsOf).filter(x=>x.q&&!TPL.includes(x.q)&&!NOTPL.includes(x.q)&&x.q.length<=30).sort((a,b)=>a.id<b.id?1:-1)[0];
+  const all=mine?[...TPL,mine.q]:TPL;
   $(box+'t').innerHTML=cur.length>=20?'':all.filter(q=>!cur.includes(q)).map(q=>`<button type="button" data-q="${esc(q)}">＋ ${esc(q)}</button>`).join('');
 }
 const rawSubs=box=>[...$(box).querySelectorAll('.sub')].map(d=>{const[q,a]=d.querySelectorAll('textarea');return{id:d.dataset.id,q:q.value.trim(),a:a.value.trim(),el:q}});
