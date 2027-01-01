@@ -70,6 +70,7 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 #missed{padding:0;margin:0;list-style:none}#missed li{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 #result .paper{padding:26px 22px;margin:18px 0;display:grid;gap:14px}
 dialog{border:0;border-radius:18px;padding:22px;width:min(500px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+#dadd,#dcard{margin-top:12px}
 dialog::backdrop{background:#4a3528aa}
 dialog form{display:grid;gap:16px}
 .ehead{position:sticky;top:-22px;margin:-22px -22px 0;padding:16px 22px 10px;background:var(--card);z-index:1;flex-wrap:nowrap}
@@ -265,6 +266,12 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 <script>
 {
 const $=id=>document.getElementById(id);
+// 前に閉じたときのスクロール位置が残ることがあるので、必ず一番上から見せる
+function popup(id,focus){
+  const d=$(id),top=()=>d.scrollTop=0;
+  d.showModal();if(focus)$(focus).focus({preventScroll:true});
+  top();requestAnimationFrame(top);
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -461,7 +468,7 @@ function openPlay(f,tag){
   playF=f;playT=new Set(tag?[tag]:[]);
   const tg=tally(cardsIn(f));$('otag').hidden=!tg.length;chips('otags',tg,t=>playT.has(t));
   $('osub').hidden=!cardsIn(f).some(c=>subsOf(c).length);
-  drawPlay();$('dplay').showModal()}
+  drawPlay();popup('dplay')}
 const find=k=>{const[id,sid]=k.split('/'),c=items.get(id),sub=sid&&c&&subsOf(c).find(x=>x.id===sid);return c&&(!sid||sub)?{id,c,sid,sub}:null};
 const expand=id=>[id,...subsOf(items.get(id)).map(x=>id+'/'+x.id)];
 // カード単位でまぜる。追加問題は元のカードの後ろに付いたまま
@@ -551,10 +558,10 @@ function addSub(box,x={id:newId(),q:'',a:''}){
 }
 const setSubs=(box,l)=>{$(box).firstElementChild.replaceChildren();$(box).lastElementChild.hidden=false;l.forEach(x=>addSub(box,x));drawTpl(box)};
 // ひな形：決まった問題文のあとに、自分がほかのカードで使った問題文をよく使う順に並べる
-const TPL=['対策方法は？','具体例は？','原因は？','仕組みは？','似た用語との違いは？'];
+const TPL=['対策方法は？','原因は？','似た用語との違いは？'],NOTPL=['具体例は？','仕組みは？'];   // NOTPL は使っていてもひな形に出さない
 function drawTpl(box){
   const used=new Map(),cur=rawSubs(box).map(x=>x.q);
-  for(const c of list('card'))for(const x of subsOf(c))if(!TPL.includes(x.q)&&x.q.length<=30)used.set(x.q,(used.get(x.q)||0)+1);
+  for(const c of list('card'))for(const x of subsOf(c))if(!TPL.includes(x.q)&&!NOTPL.includes(x.q)&&x.q.length<=30)used.set(x.q,(used.get(x.q)||0)+1);
   const all=[...TPL,...[...used].sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0])];
   $(box+'t').innerHTML=cur.length>=20?'':all.filter(q=>!cur.includes(q)).map(q=>`<button type="button" data-q="${esc(q)}">＋ ${esc(q)}</button>`).join('');
 }
@@ -585,7 +592,7 @@ for(const[i,box]of PICK){
   on(i,'input',drawPick);
   onTag(box,t=>{const c=toTags($(i).value);$(i).value=(c.includes(t)?c.filter(x=>x!==t):[...c,t]).join(' ');drawPick();if(i==='etags')saveEdit()});
 }
-on('topen','click',()=>{$('tsel').innerHTML=tally(list('card')).map(([t,n])=>`<option value="${esc(t)}">#${esc(t)}（${n}枚）</option>`).join('');$('tname').value=$('tsel').value;$('dtag').showModal()});
+on('topen','click',()=>{$('tsel').innerHTML=tally(list('card')).map(([t,n])=>`<option value="${esc(t)}">#${esc(t)}（${n}枚）</option>`).join('');$('tname').value=$('tsel').value;popup('dtag')});
 on('tsel','change',()=>$('tname').value=$('tsel').value);
 function changeTag(to,msg){
   const t=$('tsel').value,old=list('card').filter(c=>tagsOf(c).includes(t)).map(c=>[c.id,tagsOf(c)]);
@@ -606,7 +613,7 @@ for(const box of['csubs','esubs'])on(box,'change',()=>drawTpl(box));
 const AHINT='✓ を押すと追加されます';
 on('addopen','click',()=>{   // 「やめる」で閉じた書きかけは、次に開いたときも残っている
   const f=route().f;options($('cfolder'),f==='all'?'':f);if(!$('cfolder').value)$('cfolder').selectedIndex=0;
-  drawPick();drawTpl('csubs');$('asaved').textContent=AHINT;$('dadd').showModal();$('cfront').focus();
+  drawPick();drawTpl('csubs');$('asaved').textContent=AHINT;popup('dadd','cfront');
 });
 function addNow(more){
   const front=$('cfront').value.trim(),back=$('cback').value.trim();
@@ -628,7 +635,7 @@ on('more','click',()=>{shown+=100;render()});
 on('cards','click',e=>{
   const b=e.target.closest('[data-c]');if(!b)return;
   editing=b.dataset.c;const c=items.get(editing);orig=fields(c);$('esaved').textContent=HINT;
-  $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);$('dcard').showModal();
+  $('efront').value=c.front;$('eback').value=c.back;$('etags').value=tagsOf(c).join(' ');setSubs('esubs',subsOf(c));drawPick();options($('efolder'),c.folder);popup('dcard');
 });
 /* 編集は自動保存。欄から離れたとき、タグを選んだとき、閉じたとき、アプリを離れたときに、変わった項目だけ書き込む */
 const HINT='自動で保存されます';
@@ -676,7 +683,7 @@ submit('eform',()=>{if(lackQ('esubs')){saveEdit();return}endEdit();$('dcard').cl
 on('fform','change',saveFolder);on('dfolder','close',endFolder);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 on('edel','click',()=>{const id=editing;editing=null;$('dcard').close();removeAll([id],'カードを削除しました');render()});
-on('fedit','click',()=>{fEdit=route().f;$('frename').value=fOrig=fname(fEdit);$('fsaved').textContent=HINT;$('dfolder').showModal()});
+on('fedit','click',()=>{fEdit=route().f;$('frename').value=fOrig=fname(fEdit);$('fsaved').textContent=HINT;popup('dfolder')});
 submit('fform',()=>{endFolder();$('dfolder').close()});
 on('fdel','click',()=>{const f=route().f,n=cardsIn(f);fEdit=null;$('dfolder').close();removeAll([f,...n.map(c=>c.id)],n.length?`フォルダとカード${n.length}枚を削除しました`:'フォルダを削除しました');go('')});
 
@@ -685,10 +692,10 @@ const parse=t=>t.split(/\r?\n/).map(l=>{
   return m.slice(1).map(s=>(s||'').trim().replace(/\\n/g,'\n'));
 }).filter(x=>x[0]);
 const drawBulk=()=>{const n=parse($('btext').value).length;$('bgo').disabled=!n;$('bgo').textContent=n?`${n}枚を追加`:'追加'};
-on('bulk','click',()=>{drawBulk();drawPick();$('dbulk').showModal()});
+on('bulk','click',()=>{drawBulk();drawPick();popup('dbulk')});
 on('btext','input',drawBulk);
 submit('bform',()=>{const p=parse($('btext').value),f=route().f,common=$('btags').value;batch(()=>p.forEach(([a,b,t],i)=>addCard(f,a,b,toTags(common+' '+(t||'')),i)));$('btext').value=$('btags').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
-on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)+(tagsOf(c).length?'\t'+hash(c):'')).join('\n');$('dcopy').showModal()});
+on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)+(tagsOf(c).length?'\t'+hash(c):'')).join('\n');popup('dcopy')});
 on('xcopy','click',async()=>{try{await navigator.clipboard.writeText($('xtext').value);$('xcopy').textContent='コピーしました'}catch{$('xtext').select();$('xcopy').textContent='選択しました。コピーしてください'}setTimeout(()=>$('xcopy').textContent='コピー',2500)});
 
 /* ---------- バックアップと復元 ---------- */
@@ -738,7 +745,7 @@ else{
   $('bsave').hidden=false;
 }
 const backedUp=msg=>{ls.set(KEY+'-backup',Date.now());$('dback').close();render();toast(msg)};
-on('bopen','click',()=>{$('bsum').textContent=items.size?counts(items)+'を保存します。':'まだ保存するものがありません。';$('bsave').disabled=$('bcopy').disabled=!items.size;$('dback').showModal()});
+on('bopen','click',()=>{$('bsum').textContent=items.size?counts(items)+'を保存します。':'まだ保存するものがありません。';$('bsave').disabled=$('bcopy').disabled=!items.size;popup('dback')});
 on('bsave','click',async()=>{
   try{await saver({filename:`tango-cho-${dayId(new Date()).slice(2)}.json`,data:backupText()});backedUp('バックアップを保存しました')}
   catch(e){$('bsum').textContent=e?.code==='declined'?'保存をやめました。':e?.code==='rate_limited'?'少し待ってから、もう一度押してください。':'ここではファイルに保存できませんでした。「文字としてコピー」を使ってください。'}
@@ -748,7 +755,7 @@ function check(t){
   loaded=t.trim()?parseBackup(t):null;$('rgo').disabled=!loaded;
   $('rsum').textContent=loaded?`${loaded.saved?jpDate(loaded.saved)+'の':''}バックアップです。${counts(loaded.items)}が入っています。`:t.trim()?'この単語帳のバックアップとして読み取れませんでした。':'';
 }
-on('ropen','click',()=>{$('rform').reset();$('rpaste').open=false;readNo++;check('');$('drest').showModal()});
+on('ropen','click',()=>{$('rform').reset();$('rpaste').open=false;readNo++;check('');popup('drest')});
 on('rfile','change',async()=>{const f=$('rfile').files[0],n=++readNo;$('rtext').value='';check('');if(!f)return;let t='';try{t=await f.text()}catch{}if(n===readNo)check(t||'?')});
 on('rtext','input',()=>{readNo++;$('rfile').value='';check($('rtext').value)});
 submit('rform',()=>{if(!loaded)return;const b=loaded,m=new FormData($('rform')).get('mode');$('drest').close();restore(b,m)});
