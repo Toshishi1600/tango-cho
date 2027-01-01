@@ -39,9 +39,8 @@ label{font-weight:700;font-size:14px;display:block}label>*{margin-top:4px;font-w
 .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
 .fhead{display:flex;align-items:center;gap:14px}.fhead h2{flex:none}#fadd{flex:1;max-width:420px;margin-left:auto;display:flex;gap:8px}#fadd input,#fadd button{height:34px;min-height:0;padding-block:0;border-radius:9px;line-height:1.2}#fadd button{flex:none;position:relative;padding-inline:16px;font-size:15px}#fadd button::after{content:"";position:absolute;inset:-7px -6px}
 .tools{margin:18px 0 8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;max-width:520px}.tools .big{padding-inline:8px}
-.links{margin-left:-8px;gap:2px 10px}
 /* タグと並び順は同じ段。タグが多いときは折り返し、並び順は最後の段の右端 */
-#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}#tagf{display:contents}#tagf button{min-height:36px;padding:2px 12px}
+#lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:20px}#tagf{display:contents}#tagf button{min-height:36px;padding:2px 12px}
 #sortrow{display:flex;align-items:center;gap:10px;margin-left:auto}#ccount{font-size:14px;font-weight:700}#ccount:empty{display:none}#sort{width:auto;height:36px;min-height:0;margin:0;padding:0 6px;border-radius:9px;font-size:16px;font-weight:700}
 #cards{list-style:none;margin:12px 0 0;scroll-margin-top:72px;padding:0 0 0 12px;display:grid;gap:16px}
 #cards button{width:100%;border:0;text-align:left;padding:14px 16px 14px 48px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px 16px;font-weight:500}
@@ -169,7 +168,6 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <h1 id="fhead"><button id="fedit"><span id="ftitle"></span><svg viewBox="0 0 24 24" role="img" aria-label="編集"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L9 19zM14 6l4 4"/></svg></button></h1>
   <div id="fstat"></div>
   <div class="tools"><button class="go big" id="play">ランダムに出題</button><button class="big" id="addopen">＋ カードを追加</button></div>
-  <div class="row links"><button class="txt" id="bulk">まとめて追加</button><button class="txt" id="copy">書き出し</button></div>
   <div id="lhead"><div class="chips" id="tagf" role="group" aria-label="タグで絞り込む"></div>
   <div id="sortrow"><span id="ccount"></span><select id="sort" aria-label="並び順">
     <option value="state">ステータス順</option><option value="new">新しい順</option><option value="old">古い順</option><option value="name">名前順</option>
@@ -211,7 +209,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
   <label>タグ（スペースで区切る）<input id="ctags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="ctagbox"></div>
   <label>フォルダ<select id="cfolder"></select></label>
-  <div class="row"><button type="button" id="cmore">続けてもう1枚</button></div>
+  <div class="row"><button type="button" id="cmore">続けてもう1枚</button><button type="button" class="txt push" id="bulk">何枚も一気に作る</button></div>
 </form></dialog>
 
 <dialog id="dcard" aria-labelledby="dct"><form id="eform">
@@ -240,19 +238,13 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 </form></dialog>
 
 <dialog id="dbulk" aria-labelledby="dbt"><form id="bform">
-  <h2 id="dbt">まとめて追加</h2>
-  <p class="note">1行に1枚、「単語,説明」の形で書いてください。Excelやスプレッドシートの2列をそのまま貼り付けてもOKです。</p>
-  <label>カード<textarea id="btext" rows="9" placeholder="apple,りんご&#10;book,本"></textarea></label>
+  <h2 id="dbt">何枚も一気に作る</h2>
+  <p class="note">1行が1枚のカードになります。「単語,説明」のように、カンマで区切って書いてください。Excelの2列をそのまま貼り付けてもOKです。</p>
+  <p class="note" id="bto"></p>
+  <label>カード<textarea id="btext" rows="9" placeholder="CVSS,脆弱性の深刻度を評価するしくみ&#10;CVE,脆弱性につける共通の番号"></textarea></label>
   <label>全部に付けるタグ（なくてもOK）<input id="btags" maxlength="300" autocomplete="off"></label>
   <div class="chips" id="btagbox"></div>
   <div class="row"><button class="go" id="bgo"></button><button type="button" class="txt" data-close>やめる</button></div>
-</form></dialog>
-
-<dialog id="dcopy" aria-labelledby="dxt"><form method="dialog">
-  <h2 id="dxt">書き出し</h2>
-  <p class="note">表計算ソフトに貼り付けたり、「まとめて追加」に貼り直したりできます。</p>
-  <textarea id="xtext" rows="9" readonly aria-label="書き出したカード"></textarea>
-  <div class="row"><button type="button" class="go" id="xcopy">コピー</button><button class="txt">閉じる</button></div>
 </form></dialog>
 
 <dialog id="dback" aria-labelledby="dkt"><form method="dialog">
@@ -500,8 +492,8 @@ function drawFolder(f){
   $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').innerHTML=all.length?mix(all,`<span class="all">トータル<b>${all.length}</b></span>`):'';
-  $('play').disabled=$('copy').disabled=!all.length;
-  $('bulk').hidden=$('fedit').disabled=f==='all';
+  $('play').disabled=!all.length;
+  $('fedit').disabled=f==='all';
   $('sopen').hidden=!all.length&&$('search').hidden;
   $('addopen').hidden=!list('folder').length;
   options($('cfolder'));
@@ -755,11 +747,9 @@ const parse=t=>t.split(/\r?\n/).map(l=>{
   return m.slice(1).map(s=>(s||'').trim().replace(/\\n/g,'\n'));
 }).filter(x=>x[0]);
 const drawBulk=()=>{const n=parse($('btext').value).length;$('bgo').disabled=!n;$('bgo').textContent=n?`${n}枚を追加`:'追加'};
-on('bulk','click',()=>{drawBulk();drawPick();popup('dbulk')});
+on('bulk','click',()=>{$('dadd').close();$('bto').textContent=`追加先：${fname($('cfolder').value)}`;drawBulk();drawPick();popup('dbulk','btext')});
 on('btext','input',drawBulk);
-submit('bform',()=>{const p=parse($('btext').value),f=route().f,common=$('btags').value;batch(()=>p.forEach(([a,b,t],i)=>addCard(f,a,b,toTags(common+' '+(t||'')),i)));$('btext').value=$('btags').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
-on('copy','click',()=>{const one=s=>s.replace(/\t/g,' ').replace(/\r?\n/g,'\\n');$('xtext').value=cardsIn(route().f).map(c=>one(c.front)+'\t'+one(c.back)+(tagsOf(c).length?'\t'+hash(c):'')).join('\n');popup('dcopy')});
-on('xcopy','click',async()=>{try{await navigator.clipboard.writeText($('xtext').value);$('xcopy').textContent='コピーしました'}catch{$('xtext').select();$('xcopy').textContent='選択しました。コピーしてください'}setTimeout(()=>$('xcopy').textContent='コピー',2500)});
+submit('bform',()=>{const p=parse($('btext').value),f=$('cfolder').value,common=$('btags').value;batch(()=>p.forEach(([a,b,t],i)=>addCard(f,a,b,toTags(common+' '+(t||'')),i)));$('btext').value=$('btags').value='';$('dbulk').close();render();toast(`${p.length}枚を追加しました`)});
 
 /* ---------- バックアップと復元 ---------- */
 const jpDate=t=>{const d=new Date(t);return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
