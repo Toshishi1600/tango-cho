@@ -477,11 +477,13 @@ const SORT={
 };
 const rank=c=>({null:0,0:1,1:2})[state(c)];
 const sortBy=ls.get(KEY+'-sort');$('sort').value=Object.hasOwn(SORT,sortBy)?sortBy:'state';
+const norm=s=>s.normalize('NFKC').toLowerCase();   // 全角・半角、大文字・小文字を区別しない
+const has=(c,words)=>{const t=norm([c.front,c.back,hash(c),...subsOf(c).flatMap(x=>[x.q,x.a])].join('\n'));return words.every(w=>t.includes(w))};
 function drawFolder(f){
-  const all=cardsIn(f),q=$('search').value.trim().toLowerCase();
+  const all=cardsIn(f),q=norm($('search').value).trim(),words=q.split(/\s+/);   // 空白（全角も）区切りは「全部ふくむ」
   const tg=tally(all);if(!tg.some(([t])=>t===tagF))tagF=null;
   chips('tagf',tg,t=>t===tagF);drawPick();
-  const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||(c.front+'\n'+c.back+'\n'+hash(c)+subsOf(c).map(x=>'\n'+x.q+'\n'+x.a).join('')).toLowerCase().includes(q))).sort(SORT[$('sort').value]);
+  const cs=all.filter(c=>(!tagF||tagsOf(c).includes(tagF))&&(!q||has(c,words))).sort(SORT[$('sort').value]);
   $('sortrow').hidden=all.length<2;$('ccount').textContent=q?`${cs.length}枚見つかりました`:'';
   $('ftitle').textContent=$('fbarname').textContent=fname(f);
   $('fstat').textContent=all.length?`${all.length}枚・おぼえた ${all.filter(c=>state(c)===1).length}枚・苦手 ${all.filter(c=>state(c)===0).length}枚`:'';
