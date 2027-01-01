@@ -134,6 +134,7 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:44px;align-cont
 body:has(#selbar:not([hidden])) #folder{padding-bottom:190px}body:has(#selbar:not([hidden])) #toast{bottom:140px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:6px 16px;border-radius:12px;display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;z-index:5}
 #toast button{border:0;text-decoration:underline;padding-inline:6px;flex:none}
+@media(max-width:641px){.month #stats{border-top:1px solid var(--line);padding-top:14px}}   /* カレンダーと縦に並ぶ幅のときだけ */
 @media(max-width:560px){#cards button{grid-template-columns:minmax(0,1fr) auto}#cards .bk{grid-column:1/-1;grid-row:2;padding:8px 0 0;border-left:0;border-top:2px dashed #d9c3aa}}
 @media(prefers-reduced-motion:reduce){#flip{transition:none}}
 </style>
